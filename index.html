@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>沙特各队顶驱日报</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding-bottom:90px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#0f172a;font-size:16px}
+.wrap{max-width:720px;margin:0 auto}
+header{background:#1e293b;color:#fff;padding:14px 14px 0;position:sticky;top:0;z-index:10}
+header h1{margin:0 0 10px;font-size:19px;font-weight:600}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;background:none;border:0;color:#94a3b8;font-size:16px;padding:10px 0 12px;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:#38bdf8;font-weight:600}
+.box{background:#fff;margin:10px 12px;border-radius:12px;border:1px solid #e2e8f0;padding:12px 14px}
+.box>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#334155}
+.box>summary::-webkit-details-marker{display:none}
+.box>summary .s{flex:1;font-weight:400;color:#94a3b8;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.box>summary:after{content:"›";color:#94a3b8;font-size:20px;transition:.2s}
+details[open]>summary:after{transform:rotate(90deg)}
+.t{font-weight:600;font-size:15px;color:#334155;margin-bottom:2px}
+label{display:block;font-size:13px;color:#64748b;margin:10px 0 4px}
+input,textarea,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-family:inherit;color:#0f172a}
+textarea{min-height:60px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1;min-width:56px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 4px;font-size:15px;color:#334155}
+.seg button.on{color:#fff;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eef2f7;border:0;border-radius:999px;padding:7px 12px;font-size:14px;color:#1e293b}
+.hint{font-size:13px;color:#64748b;margin-top:6px}
+.hint button{border:0;background:#e0f2fe;color:#0369a1;border-radius:8px;padding:4px 10px;font-size:13px;margin-left:4px}
+.ok{margin-top:10px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:11px;font-size:15px}
+.dtr{display:flex;gap:6px}
+.dtr button{flex:0 0 auto;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;color:#334155}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 12px;z-index:20}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.bar button{flex:1;border:0;border-radius:10px;padding:14px 6px;font-size:16px;background:#1e293b;color:#fff;font-weight:600}
+.bar button.alt{flex:0 0 auto;background:#e2e8f0;color:#1e293b;font-weight:400;padding:14px 16px}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90%}
+#toast.on{opacity:.95}
+.mask{display:none;position:fixed;inset:0;background:#0008;z-index:40;align-items:flex-end;justify-content:center}
+.mask.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:720px;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto}
+.sheet pre{white-space:pre-wrap;word-break:break-all;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:14px;line-height:1.55;margin:10px 0;font-family:inherit}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;border:0;border-radius:10px;padding:13px;font-size:15px;background:#1e293b;color:#fff}
+.btns button.alt{background:#e2e8f0;color:#1e293b}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.stat span{background:#f1f5f9;border-radius:999px;padding:4px 10px;font-size:13px}
+.stat span.bad{background:#fee2e2;color:#991b1b}
+#img{width:100%;display:block;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px}
+.roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.roster span{background:#f1f5f9;border-radius:8px;padding:5px 4px 5px 10px;font-size:13px}
+.roster span b{font-weight:400;color:#b91c1c;padding:0 6px;cursor:pointer}
+.hide{display:none}
+</style></head><body>
+<header><div class="wrap"><h1>沙特各队顶驱日报</h1>
+<div class="tabs"><button id="tF" class="on" onclick="tab('F')">我来填报</button><button id="tH" onclick="tab('H')">汇总出图</button></div></div></header>
+
+<!-- ============ 填报 ============ -->
+<div id="pF" class="wrap">
+ <div class="box">
+  <div class="r2">
+   <div><label>队号</label><select id="fTeam" onchange="pickTeam(this.value)"></select></div>
+   <div><label>日期</label><input type="date" id="fDate" onchange="setv('date',this.value)"></div>
+  </div>
+  <label>负责人</label><input id="fLead" data-k="lead" placeholder="姓名">
+ </div>
+
+ <div class="box">
+  <div class="t">今日状态</div>
+  <div class="seg" id="fSt"></div>
+  <label>当日工况</label>
+  <textarea id="fJob" data-k="job" placeholder="例：钻进；巡回检查，保养顶驱"></textarea>
+  <div class="chips" id="fChips"></div>
+  <div class="hint hide" id="fYest"></div>
+  <div class="r2">
+   <div><label>工作时间 (h)</label><input id="fHours" data-k="hours" inputmode="decimal"></div>
+   <div><label>Downtime (h)</label><input id="fDown" data-k="down" inputmode="decimal"></div>
+  </div>
+  <button class="ok" onclick="normalDay()">✓ 正常：24小时，无Downtime</button>
+  <label>异常 / 故障（没有就空着）</label>
+  <textarea id="fIssue" data-k="issue" placeholder="例：调试时CB2送不上电，更换后正常"></textarea>
+ </div>
+
+ <details class="box" id="dPar"><summary>运行参数<span class="s" id="sPar"></span></summary>
+  <div class="r3" id="fPar"></div>
+  <label>其他参数</label><input data-k="extra" id="fExtra" placeholder="可不填">
+ </details>
+
+ <details class="box" id="dPlug"><summary>旋塞 / 备件<span class="s">沿用上次，有变化再改</span></summary>
+  <label>在用上旋塞（厂家/新旧 + 序列号）</label><input id="fUp" data-k="up">
+  <label>上旋塞安装日期</label><div class="dtr"><input type="date" id="fUpD" data-k="upD"><button onclick="todayTo('upD')">今天</button></div>
+  <label>在用下旋塞</label><input id="fDn" data-k="dn">
+  <label>下旋塞安装日期</label><div class="dtr"><input type="date" id="fDnD" data-k="dnD"><button onclick="todayTo('dnD')">今天</button></div>
+  <label>备用上旋塞</label><input id="fSpUp" data-k="spUp">
+  <label>备用下旋塞</label><input id="fSpDn" data-k="spDn">
+ </details>
+
+ <details class="box" id="dRep"><summary>更换记录<span class="s">今天换了什么就点“今天”</span></summary>
+  <div id="fRep"></div>
+ </details>
+
+ <div class="box">
+  <label style="margin-top:0">备注（油号、待核对等，可不填）</label>
+  <textarea id="fNote" data-k="note" placeholder="例：齿轮油220#，液压油68#"></textarea>
+ </div>
+</div>
+
+<!-- ============ 汇总 ============ -->
+<div id="pH" class="wrap hide">
+ <div class="box">
+  <div class="t">① 把群里各队的日报粘贴进来</div>
+  <div class="hint">在群里长按/多选各队发的「#顶驱日报#」消息 → 复制 → 粘贴到下面。夹杂聊天内容也没关系，会自动识别。</div>
+  <textarea id="hIn" style="min-height:120px;margin-top:8px" placeholder="粘贴到这里…"></textarea>
+  <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">② 生成汇总图</button></div>
+  <div class="stat" id="hStat"></div>
+ </div>
+ <div class="box hide" id="hOut">
+  <div class="t">③ 发到群里</div>
+  <div class="hint">手机：长按图片 → 保存/发送给朋友；电脑：点「保存图片」或右键复制图片。</div>
+  <img id="img" alt="汇总图">
+  <div class="btns" style="margin-top:10px"><button onclick="saveImg()">保存图片</button><button class="alt" onclick="copySumText()">复制文字版</button></div>
+ </div>
+ <details class="box"><summary>队伍名单<span class="s">没报的队会在图上标「未报」，封存队自动沿用上次数据</span></summary>
+  <div class="roster" id="hRoster"></div>
+  <div class="btns" style="margin-top:10px"><button class="alt" onclick="resetHz()">恢复初始名单与数据</button></div>
+ </details>
+</div>
+
+<div class="bar" id="barF"><div class="in"><button onclick="openOut()">生成日报，发到群里</button></div></div>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeOut()"><div class="sheet">
+ <div class="t">日报预览</div>
+ <div class="hint">点「复制」，到群里粘贴发送。请保留第一行的「#顶驱日报#」，汇总时靠它识别。</div>
+ <pre id="outTxt"></pre>
+ <div class="btns"><button class="alt" onclick="closeOut()">返回修改</button><button onclick="copyOut()">复制</button><button id="shareBtn" onclick="shareOut()">分享…</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- 基础定义 ---------- */
+var FONT='"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif';
+var ST=[{k:'钻井',t:'钻井作业中',c:'#2e7d5a'},{k:'测试',t:'测试 / 完井',c:'#2366aa'},{k:'搬家',t:'搬家安装',c:'#be6e14'},{k:'停待',t:'停待 / 维修',c:'#b42318'},{k:'封存',t:'封存',c:'#6e6e6e'}];
+var STC={};ST.forEach(function(s){STC[s.k]=s.c});
+var REP=['冲管','齿轮油','液压油','保护接头','钳牙','回转锁销'];
+var PAR=[['motor','主电机','℃'],['gear','齿轮油','℃'],['hyd','液压油','℃'],['volt','进线','V'],['torque','最大扭矩',''],['hum','房湿度','%'],['fan','风机','V']];
+var CHIPS=['钻进','起钻','下钻','循环','下套管','固井','电测','试压','放喷','试油','打捞','巡回检查','日常保养','保养顶驱','搬家','安装调试'];
+var MARK='#顶驱日报#';
+
+function blank(t){var r={team:t||'',lead:'',date:'',status:'钻井',job:'',hours:'',down:'',issue:'',par:{},extra:'',up:'',upD:'',dn:'',dnD:'',spUp:'',spDn:'',rep:{},note:''};return r}
+function mk(a){var r=blank(a[0]);r.lead=a[1];r.status=a[2];r.job=a[3];r.hours=a[4];r.down=a[5];r.issue=a[6];r.par=a[7]||{};r.up=a[8];r.upD=a[9];r.dn=a[10];r.dnD=a[11];r.spUp=a[12];r.spDn=a[13];
+ for(var i=0;i<6;i++)if(a[14][i])r.rep[REP[i]]=a[14][i];r.note=a[15]||'';r.date='2026-11-30';return r}
+/* 2026-11-30 各队数据，作为首次填报的底稿 */
+var BASE=[
+ ['SP58','祁清辉','测试','试压、放喷、钢丝作业；巡回检查，日常保养','24','0','',null,'景宏新件 QF23-11-21-ZH-368-C','2026-09-29','景宏旧件 QF48-10-21-ZH-267','2026-09-29','','',['2026-09-29','2026-08-05','2026-08-05','2026-09-29','',''],''],
+ ['SP103','','钻井','循环、起钻','24','0','',{hum:'22'},'QF4810-21-ZH-253','2026-09-07','QF23-11-21-ZH-367-C','2026-09-07','QF24-4-21-ZH-78；QF23-10-21-ZH-235-C','QF23-11-21-ZH-373-C',['2026-09-16','2026-08-25','2026-09-07','2026-09-07','',''],''],
+ ['SP110','','测试','电测','24','0','',null,'MM新件 M23-3861-2','2026-07-25','景宏新件 QF35-2-18-ZH-01-C','2026-07-25','MM新件 M25-5701-1','景宏新件 QF24-8-21-ZH-183-C',['2026-08-12','2026-10-25','2026-08-07','','',''],'齿轮油220#'],
+ ['SP120','徐瑞建','钻井','下钻打捞；巡回检查，震击后全面检查','24','0','',null,'MM新件 M23-4119-5','2026-04-28','景宏新件 QF23-5-15-ZH-86-C','2026-04-28','PACK修复件 18118-1-5','',['2026-09-17','2026-10-12','2026-11-06','','',''],'齿轮油220#，液压油46#'],
+ ['SP123','庄荣祺','钻井','二开下套管，固井；巡回检查','24','0','',null,'MM新件 SW W23-4119-4','2026-04-19','MM新件 M23-4117-1','2026-04-19','Packard修复件 18339-1-1','MM新件 M24-2891-2',['2026-09-22','2026-11-09','2026-11-09','','',''],'上旋塞序列号“SW W23-4119-4”待核对'],
+ ['SP124','孟艳辉','测试','拆封井器、安装采油树、电测；巡回检查','24','0','处理回油压力高故障',null,'MM新件 M23-4119-8','2026-06-06','MM新件 M24-3210-3','2026-06-06','MM旧件 M23-4119-2（已装入执行器）；M23-4119-1','MM旧件 M24-0310-1；M21-2352-2',['2026-11-10','2026-11-14','2026-09-21','','',''],''],
+ ['SP154','刘杰','钻井','钻进；巡回检查，保养顶驱，更换钳牙','24','0','',null,'MM M23-4119-6','2026-10-06','MM M24-3210-4','2026-10-06','Packard修复件 18118-1-1','景宏新件 QF23-5-15-ZH-97-C',['2026-11-14','','2026-10-05','','2026-11-30',''],''],
+ ['SP160','崔延军','搬家','搬主营房、起井架和底座；导轨抹黄油，接线箱打玻璃胶，变频房就位接线，上顶驱调试','24','0','调试时CB2送不上电，更换CB2后正常',null,'MM新件 18339-1-2','2026-11-14','MM新件 17429-1-5','2026-11-14','无','无',['2026-11-12','2026-11-12','2026-11-12','','',''],'液压油68#，齿轮油220#'],
+ ['SP165','刘召军','测试','试油；巡回检查','24','0','',null,'新件 18339-1-3','2026-08-18','修复件 M21-2352-3','2026-08-18','MM旧件 M22-4187-7','MM新件 SN 52573',['2026-08-10','','','','',''],''],
+ ['SP167','','钻井','起钻，电测','24','0','',null,'新件 SN1 8575-1-2','2026-10-01','修复件 M22-3921-6','2026-10-01','','',['2026-09-24','2026-10-01','2026-10-02','2026-10-01','',''],'齿轮油220#，液压油68#；上旋塞序列号“SN1 8575-1-2”待核对'],
+ ['SP257','','封存','已入库待启动（22979顶驱 2026.10.13 维保封存，日报停发）','','','',null,'Packard新件 20633-1-5','2026-09-16','景宏新件 QF24-4-21-ZH-118-C','2026-09-16','Packard旧件 20117-1-3','旧件 P/N 9503376103',['2026-09-22','2026-08-12','2026-04-09','','','2026-08-05'],'回转锁销为修复件'],
+ ['SP258','','封存','已入库待启动（17559顶驱 2026.10.18 维保封存，日报停发）','','','',null,'Packard新件 26360-1-2','2026-09-18','MM新件 M25-2276-1','2026-06-29','Packard新件 20633-1-4','景宏新件 SN7-1-0825（试用）',['2026-09-29','','2026-06-17','2026-09-24','2026-09-24','2026-08-25'],'回转锁销为新件']
+].map(mk);
+function baseOf(t){for(var i=0;i<BASE.length;i++)if(BASE[i].team==t)return clone(BASE[i]);return null}
+
+/* ---------- 工具 ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function $(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function md(d){var m=/^\d{4}-(\d{2})-(\d{2})$/.exec(d||'');return m?m[1]+'.'+m[2]:(d||'')}
+function days(d,ref){var a=Date.parse(d),b=Date.parse(ref);if(isNaN(a)||isNaN(b))return null;return Math.round((b-a)/864e5)}
+function wk(d){var x=new Date(d+'T00:00:00');return isNaN(x)?'':'日一二三四五六'.charAt(x.getDay())}
+function one(s){return String(s||'').replace(/\s*\n+\s*/g,'；').trim()}
+function num(s){var m=/\d+/.exec(s||'');return m?parseInt(m[0],10):99999}
+function normDate(s){s=String(s||'').trim();var m=/(\d{4})\s*[-.\/年]\s*(\d{1,2})\s*[-.\/月]\s*(\d{1,2})/.exec(s);return m?m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]):''}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2000)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function copyText(t,msg){function fb(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);toast(ok?msg:'复制失败，请长按文字手动复制')}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast(msg)},fb);else fb()}
+function paramStr(r){var p=[];PAR.forEach(function(x){var v=(r.par||{})[x[0]];if(v!==undefined&&v!=='')p.push(x[1]+' '+v+x[2])});if(r.extra)p.push(one(r.extra));return p.join('｜')}
+
+/* ---------- 文本格式：生成与解析 ---------- */
+function toText(r){
+ var L=[MARK+' '+r.team+'｜'+(r.lead||'')+'｜'+r.date];
+ L.push('状态：'+r.status);
+ L.push('工况：'+(one(r.job)||'—'));
+ if(r.status!='封存'||r.hours)L.push('工时：'+(r.hours||'—')+'h｜Downtime：'+(r.down||0)+'h');
+ if(one(r.issue))L.push('异常：'+one(r.issue));
+ var p=paramStr(r);if(p)L.push('参数：'+p);
+ L.push('上旋塞：'+(r.up||'—')+(r.upD?'｜'+r.upD:''));
+ L.push('下旋塞：'+(r.dn||'—')+(r.dnD?'｜'+r.dnD:''));
+ L.push('备用上：'+(r.spUp||'—'));
+ L.push('备用下：'+(r.spDn||'—'));
+ var rp=[];REP.forEach(function(k){if(r.rep[k])rp.push(k+' '+r.rep[k])});if(rp.length)L.push('更换：'+rp.join('｜'));
+ if(one(r.note))L.push('备注：'+one(r.note));
+ return L.join('\n')}
+function dash(v){v=(v||'').trim();return /^[—\-–]+$/.test(v)?'':v}
+function parseAll(txt){
+ var parts=String(txt||'').replace(/\r/g,'').split(MARK),out=[];
+ for(var i=1;i<parts.length;i++){
+  var lines=parts[i].split('\n'),h=lines[0].split(/[｜|]/);
+  var team=(h[0]||'').replace(/\s+/g,'').toUpperCase();if(!team)continue;
+  var r=blank(team);r.lead=(h[1]||'').trim();r.date=normDate(h[2]);r.status='';
+  for(var j=1;j<lines.length;j++){
+   var m=/^\s*(状态|工况|工时|异常|参数|上旋塞|下旋塞|备用上|备用下|更换|备注)\s*[：:]\s*(.*)$/.exec(lines[j]);if(!m)continue;
+   var k=m[1],v=m[2].trim();
+   if(k=='状态')r.status=v;else if(k=='工况')r.job=dash(v);else if(k=='异常')r.issue=v;else if(k=='备注')r.note=v;
+   else if(k=='备用上')r.spUp=dash(v);else if(k=='备用下')r.spDn=dash(v);
+   else if(k=='工时'){var a=v.split(/[｜|]/);var hm=/([\d.]+)/.exec(a[0]||'');r.hours=hm?hm[1]:'';var dm=/([\d.]+)/.exec((a[1]||'').replace(/downtime/i,''));r.down=dm?dm[1]:'0'}
+   else if(k=='上旋塞'||k=='下旋塞'){var s=v.split(/[｜|]/),d='';if(s.length>1&&normDate(s[s.length-1])){d=normDate(s.pop())}var tx=dash(s.join('｜'));if(k=='上旋塞'){r.up=tx;r.upD=d}else{r.dn=tx;r.dnD=d}}
+   else if(k=='更换'){v.split(/[｜|]/).forEach(function(seg){seg=seg.trim();for(var q=0;q<REP.length;q++)if(seg.indexOf(REP[q])==0){var dd=normDate(seg);if(dd)r.rep[REP[q]]=dd}})}
+   else if(k=='参数'){var ex=[];v.split(/[｜|]/).forEach(function(seg){seg=seg.trim();if(!seg)return;var hit=false;
+     for(var q=0;q<PAR.length;q++)if(seg.indexOf(PAR[q][1])==0){var nm=/-?[\d.]+/.exec(seg.slice(PAR[q][1].length));if(nm){r.par[PAR[q][0]]=nm[0];hit=true}break}
+     if(!hit)ex.push(seg)});r.extra=ex.join('；')}
+  }
+  if(!r.status)r.status='钻井';if(!STC[r.status])r.status='钻井';
+  out.push(r)}
+ return out}
+
+/* ---------- 填报页 ---------- */
+var F=store('td-fill-v1')||{lastTeam:'',recs:{}};var cur=null;
+function fillTeams(){var set={};BASE.forEach(function(b){set[b.team]=1});for(var k in F.recs)set[k]=1;
+ var ts=Object.keys(set).sort(function(a,b){return num(a)-num(b)});
+ $('fTeam').innerHTML='<option value="">— 选择你的队 —</option>'+ts.map(function(t){return '<option>'+t+'</option>'}).join('')+'<option value="+">＋ 其他队号…</option>'}
+function pickTeam(t){
+ if(t=='+'){var n=prompt('输入队号，例如 SP170');if(!n){$('fTeam').value=cur?cur.team:'';return}t=n.replace(/\s+/g,'').toUpperCase();if(!F.recs[t])F.recs[t]=blank(t);fillTeams();$('fTeam').value=t}
+ if(!t){cur=null;bind();return}
+ var r=F.recs[t]?clone(F.recs[t]):(baseOf(t)||blank(t));
+ var td=today();
+ if(r.date!=td){ /* 新的一天：清空当日内容，保留旋塞、备件、更换日期等 */
+  r.yJob=r.job;r.yDate=r.date;r.job='';r.issue='';r.hours='';r.down='';r.date=td}
+ cur=r;F.lastTeam=t;save();bind()}
+function save(){if(cur){F.recs[cur.team]=cur}store('td-fill-v1',F)}
+function setv(k,v){if(!cur)return;cur[k]=v;save();if(k=='status')paintSeg();if(k=='extra')parSum()}
+function bind(){
+ var on=!!cur;document.querySelectorAll('#pF input,#pF textarea').forEach(function(e){if(e.id!='fTeam')e.disabled=!on});
+ var r=cur||blank();
+ $('fDate').value=r.date||'';
+ document.querySelectorAll('#pF [data-k]').forEach(function(e){e.value=r[e.getAttribute('data-k')]||''});
+ PAR.forEach(function(x){$('p_'+x[0]).value=(r.par||{})[x[0]]||''});
+ REP.forEach(function(k,i){$('r_'+i).value=r.rep[k]||''});
+ paintSeg();parSum();
+ var y=$('fYest');if(cur&&cur.yJob&&!cur.job){y.innerHTML='上次（'+md(cur.yDate)+'）：'+esc(cur.yJob)+' <button onclick="useYest()">沿用</button>';y.classList.remove('hide')}else y.classList.add('hide')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function useYest(){cur.job=cur.yJob;save();bind()}
+function paintSeg(){var s=cur?cur.status:'';$('fSt').innerHTML=ST.map(function(x){var o=x.k==s;return '<button class="'+(o?'on':'')+'" style="'+(o?'background:'+x.c:'')+'" onclick="setv(\'status\',\''+x.k+'\')">'+x.k+'</button>'}).join('')}
+function parSum(){$('sPar').textContent=cur?(paramStr(cur)||'没有就不填'):''}
+function normalDay(){if(!cur)return toast('先选择队号');cur.hours='24';cur.down='0';save();$('fHours').value='24';$('fDown').value='0';toast('已填：24小时，无Downtime')}
+function todayTo(k){if(!cur)return;cur[k]=cur.date||today();save();bind();toast('已填 '+md(cur[k]))}
+function repToday(i){if(!cur)return;cur.rep[REP[i]]=cur.date||today();save();bind();toast(REP[i]+' 更换日期已填 '+md(cur.date))}
+function buildFill(){
+ $('fPar').innerHTML=PAR.map(function(x){return '<div><label>'+x[1]+(x[2]?' ('+x[2]+')':'')+'</label><input id="p_'+x[0]+'" inputmode="decimal" oninput="setPar(\''+x[0]+'\',this.value)"></div>'}).join('');
+ $('fRep').innerHTML=REP.map(function(k,i){return '<label>'+k+'</label><div class="dtr"><input type="date" id="r_'+i+'" onchange="setRep('+i+',this.value)"><button onclick="repToday('+i+')">今天</button></div>'}).join('');
+ $('fChips').innerHTML=CHIPS.map(function(x){return '<button class="chip" onclick="chip(\''+x+'\')">'+x+'</button>'}).join('');
+ document.querySelectorAll('#pF [data-k]').forEach(function(e){e.addEventListener(e.type=='date'?'change':'input',function(){setv(e.getAttribute('data-k'),e.value)})})}
+function setPar(k,v){if(!cur)return;cur.par[k]=v.trim();save();parSum()}
+function setRep(i,v){if(!cur)return;if(v)cur.rep[REP[i]]=v;else delete cur.rep[REP[i]];save()}
+function chip(x){if(!cur)return toast('先选择队号');cur.job=cur.job?cur.job.replace(/[；，、\s]+$/,'')+'，'+x:x;save();$('fJob').value=cur.job;$('fYest').classList.add('hide')}
+function openOut(){
+ if(!cur)return toast('先选择队号');
+ if(!one(cur.job))return toast('请填写当日工况');
+ if(cur.status!='封存'&&cur.hours==='')return toast('请填写工作时间（正常就点绿色按钮）');
+ $('outTxt').textContent=toText(cur);$('shareBtn').style.display=navigator.share?'':'none';$('mask').classList.add('on')}
+function closeOut(){$('mask').classList.remove('on')}
+function copyOut(){copyText($('outTxt').textContent,'已复制，去群里粘贴发送')}
+function shareOut(){navigator.share({text:$('outTxt').textContent}).catch(function(){})}
+
+/* ---------- 汇总页 ---------- */
+var H=store('td-hz-v1');
+function initHz(){if(!H||!H.last){H={last:{},day:''};BASE.forEach(function(b){H.last[b.team]=clone(b)})}}
+function saveHz(){store('td-hz-v1',H)}
+function resetHz(){if(!confirm('恢复为初始名单和 11.30 数据？'))return;H=null;initHz();saveHz();roster();$('hOut').classList.add('hide');$('hStat').innerHTML='';toast('已恢复')}
+function roster(){var ts=Object.keys(H.last).sort(function(a,b){return num(a)-num(b)});
+ $('hRoster').innerHTML=ts.map(function(t){return '<span>'+t+'<b onclick="rmTeam(\''+t+'\')">×</b></span>'}).join('')}
+function rmTeam(t){if(!confirm('从名单移除 '+t+'？'))return;delete H.last[t];saveHz();roster();if(H.day)render()}
+function pasteClip(){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){$('hIn').value=t;toast('已粘贴')},function(){toast('无法读取剪贴板，请长按输入框粘贴')})}else toast('请长按输入框粘贴')}
+function doParse(){
+ var rs=parseAll($('hIn').value);
+ if(!rs.length)return toast('没找到「#顶驱日报#」开头的日报');
+ var cnt={};rs.forEach(function(r){if(r.date)cnt[r.date]=(cnt[r.date]||0)+1});
+ var day=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?1:-1)})[0]||today();
+ rs.forEach(function(r){var old=H.last[r.team];if(!old||!old.date||!r.date||r.date>=old.date)H.last[r.team]=r});
+ H.day=day;saveHz();roster();render()}
+function model(){
+ var day=H.day,items=[];
+ Object.keys(H.last).sort(function(a,b){return num(a)-num(b)}).forEach(function(t){var r=H.last[t],fresh=r.date==day;
+  items.push({r:r,flag:fresh?'ok':(r.status=='封存'?'sealed':'missing')})});
+ return {day:day,items:items}}
+function render(){
+ var m=model(),cv=document.createElement('canvas');cv.width=1080;cv.height=8000;
+ var h=paint(cv.getContext('2d'),m,false);
+ cv.height=h;paint(cv.getContext('2d'),m,true);
+ try{$('img').src=cv.toDataURL('image/png')}catch(e){toast('生成图片失败')}
+ var rep=m.items.filter(function(i){return i.flag=='ok'}).length,miss=m.items.filter(function(i){return i.flag=='missing'});
+ $('hStat').innerHTML='<span>日期 '+m.day+'</span><span>已报 '+rep+' 队</span>'+(miss.length?'<span class="bad">未报：'+miss.map(function(i){return i.r.team}).join('、')+'</span>':'<span>需报的队全部到齐</span>');
+ $('hOut').classList.remove('hide')}
+function saveImg(){var a=document.createElement('a');a.href=$('img').src;a.download='顶驱日报_'+H.day+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('如未下载，请长按/右键图片保存')}
+function alerts(m){var L=[];
+ m.items.forEach(function(i){var r=i.r;if(i.flag!='ok')return;
+  if(+r.down>0)L.push({c:'#b91c1c',t:r.team+'  Downtime '+r.down+'h'+(r.issue?'：'+one(r.issue):'')});
+  else if(one(r.issue))L.push({c:'#b91c1c',t:r.team+'  '+one(r.issue)});
+  if(/核对/.test(r.note))L.push({c:'#b45309',t:r.team+'  '+one(r.note)})});
+ var miss=m.items.filter(function(i){return i.flag=='missing'}).map(function(i){return i.r.team});
+ if(miss.length)L.unshift({c:'#b91c1c',t:'未报：'+miss.join('、')});
+ return L}
+function copySumText(){var m=model(),L=['【沙特各队顶驱日报汇总】'+m.day+'（周'+wk(m.day)+'）'];var al=alerts(m);
+ if(al.length){L.push('▲ 今日关注');al.forEach(function(a){L.push('  '+a.t)})}
+ ST.forEach(function(s){var g=m.items.filter(function(i){return i.flag!='missing'&&i.r.status==s.k});if(!g.length)return;L.push('');L.push('■ '+s.t+'（'+g.length+'队）');
+  g.forEach(function(i){var r=i.r;L.push('  '+r.team+' '+(r.lead||'')+' '+one(r.job)+(r.status!='封存'?' ｜'+(r.hours||'-')+'h/'+(r.down||0):''))})});
+ copyText(L.join('\n'),'文字版已复制')}
+
+/* ---------- 画图 ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
+function fnt(c,s,b){c.font=(b?'bold ':'')+s+'px '+FONT}
+function tx(c,t,x,y,s,b,col,D){if(!D)return;fnt(c,s,b);c.fillStyle=col;c.fillText(t,x,y)}
+/* 自动换行的多色文本，返回占用高度 */
+function rich(c,toks,x,y,w,lh,D){var cx=0,cy=0;
+ toks.forEach(function(k){if(!k)return;fnt(c,k.s||22,k.b);var s=k.t,tw=c.measureText(s).width;
+  if(k.sp){if(cx==0)return;if(cx+tw>w){cx=0;cy+=lh;return}cx+=tw;return}
+  if(cx>0&&cx+tw>w&&tw<=w){cx=0;cy+=lh}
+  if(cx+tw<=w){if(D){c.fillStyle=k.c||'#0f172a';c.fillText(s,x+cx,y+cy+(k.dy||0))}cx+=tw;return}
+  for(var i=0;i<s.length;i++){var ch=s.charAt(i),cw=c.measureText(ch).width;if(cx+cw>w){cx=0;cy+=lh}if(D){c.fillStyle=k.c||'#0f172a';c.fillText(ch,x+cx,y+cy+(k.dy||0))}cx+=cw}});
+ return cy+lh}
+function plugT(t,d,day){var n=days(d,day);return [{t:t||'—',s:22,c:t?'#0f172a':'#94a3b8'},d?{t:'  '+md(d),s:22,b:1,c:'#475569',nb:1}:null,(d&&n!==null)?{t:' '+n+'天',s:18,c:'#94a3b8',nb:1,dy:3}:null]}
+function card(c,x,y,w,it,day,col,D){
+ var r=it.r,P=22,ix=x+P+8,iw=w-2*P-8,cy=y+18,dim=it.flag!='ok';
+ var mu=dim?'#94a3b8':'#64748b';
+ tx(c,r.team,ix,cy+2,30,true,dim?'#475569':'#0f172a',D);
+ tx(c,r.lead||'',ix+118,cy+7,23,false,'#64748b',D);
+ var jx=ix+210,jw=iw-210-140;
+ var jh=rich(c,[{t:one(r.job)||'—',s:25,c:dim?'#64748b':'#1e293b'}],jx,cy+5,jw,36,D);
+ var right,rc;
+ if(it.flag=='missing'){right='未报';rc='#dc2626'}else if(r.status=='封存'&&!r.hours){right='封存';rc='#6e6e6e'}else{right=(r.hours||'-')+' / '+(r.down||0);rc=(+r.down>0)?'#dc2626':col}
+ if(D){fnt(c,30,true);c.fillStyle=rc;c.textAlign='right';c.fillText(right,ix+iw,cy+2);c.textAlign='left'}
+ cy+=Math.max(42,jh)+6;
+ if(it.flag=='missing'){cy+=rich(c,[{t:'今天没有收到日报，以下为 '+md(r.date)+' 的数据',s:20,c:'#dc2626'}],ix,cy,iw,30,D)}
+ if(D){c.fillStyle='#e2e8f0';c.fillRect(ix,cy+2,iw,1)}cy+=12;
+ var cw=(iw-24)/2;
+ function cell(lbl,lc,toks,x0){tx(c,lbl,x0,cy+1,21,true,lc,D);return rich(c,toks,x0+78,cy,cw-78,31,D)}
+ var a=cell('上旋塞','#b42318',plugT(r.up,r.upD,day),ix),b=cell('下旋塞','#b42318',plugT(r.dn,r.dnD,day),ix+cw+24);cy+=Math.max(a,b)+2;
+ a=cell('备  上','#2366aa',[{t:r.spUp||'—',s:22,c:r.spUp?'#334155':'#94a3b8'}],ix);b=cell('备  下','#2366aa',[{t:r.spDn||'—',s:22,c:r.spDn?'#334155':'#94a3b8'}],ix+cw+24);cy+=Math.max(a,b)+4;
+ var rt=[];REP.forEach(function(k){var v=r.rep[k];if(!v)return;var n=days(v,day);if(rt.length)rt.push({t:'     ',s:22,sp:1});
+  rt.push({t:k+' ',s:22,c:mu},{t:md(v),s:22,b:1,c:n===0?'#16a34a':'#0f172a',nb:1},n!==null?{t:(n===0?' 今天':' '+n+'天'),s:18,c:n===0?'#16a34a':'#94a3b8',nb:1,dy:3}:null)});
+ if(rt.length)cy+=rich(c,rt,ix,cy,iw,31,D)+2;
+ var p=paramStr(r);if(p)cy+=rich(c,[{t:'参数  ',s:21,c:mu},{t:p,s:21,c:'#334155'}],ix,cy,iw,30,D)+2;
+ if(one(r.issue)&&it.flag=='ok')cy+=rich(c,[{t:'【异常】'+one(r.issue),s:22,b:1,c:'#b91c1c'}],ix,cy,iw,31,D)+2;
+ if(one(r.note))cy+=rich(c,[{t:'【备注】'+one(r.note),s:20,c:/核对/.test(r.note)?'#b45309':'#64748b'}],ix,cy,iw,29,D)+2;
+ return cy-y+12}
+function paint(c,m,D){
+ var W=1080,M=26,y=0,day=m.day;c.textBaseline='top';
+ if(D){c.fillStyle='#f1f5f9';c.fillRect(0,0,W,c.canvas.height);c.fillStyle='#1e293b';c.fillRect(0,0,W,150)}
+ tx(c,'沙特各队顶驱日报',M+4,30,46,true,'#ffffff',D);
+ var ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
+ tx(c,day+'（周'+wk(day)+'）    已报 '+ok+' / '+need+' 队    日期均为 '+day.slice(0,4)+' 年',M+4,98,25,false,'#cbd5e1',D);
+ y=168;
+ /* 指标 */
+ var cnt={},dn=0,miss=0;m.items.forEach(function(i){if(i.flag=='missing'){miss++;return}cnt[i.r.status]=(cnt[i.r.status]||0)+1;if(i.flag=='ok')dn+=(+i.r.down||0)});
+ var K=[{n:m.items.length,l:'总队数',c:'#0f172a'}];ST.forEach(function(s){if(cnt[s.k]||s.k!='停待')K.push({n:cnt[s.k]||0,l:s.t.split(' ')[0].replace('作业中',''),c:s.c})});
+ K.push({n:miss,l:'未报',c:miss?'#dc2626':'#94a3b8'});K.push({n:dn,l:'Downtime(h)',c:dn?'#dc2626':'#94a3b8'});
+ if(D){rr(c,M,y,W-2*M,118,14);c.fillStyle='#fff';c.fill()}
+ var tw=(W-2*M)/K.length;
+ if(D){c.textAlign='center';K.forEach(function(k,i){var cx=M+tw*i+tw/2;fnt(c,50,true);c.fillStyle=k.c;c.fillText(String(k.n),cx,y+14);fnt(c,21,false);c.fillStyle='#64748b';c.fillText(k.l,cx,y+76)});c.textAlign='left'}
+ y+=118+18;
+ /* 今日关注 */
+ var al=alerts(m);
+ if(al.length){var bh=56;al.forEach(function(a){bh+=rich(c,[{t:'•  '+a.t,s:23,c:a.c}],M+24,0,W-2*M-48,34,false)});bh+=8;
+  if(D){rr(c,M,y,W-2*M,bh,14);c.fillStyle='#fff7ed';c.fill();c.strokeStyle='#fdba74';c.lineWidth=2;c.stroke()}
+  tx(c,'今日关注',M+24,y+16,25,true,'#9a3412',D);var yy=y+56;
+  al.forEach(function(a){yy+=rich(c,[{t:'•  '+a.t,s:23,c:a.c}],M+24,yy,W-2*M-48,34,D)});y+=bh+18}
+ /* 分组 */
+ var groups=ST.map(function(s){return {s:s,g:m.items.filter(function(i){return i.flag!='missing'&&i.r.status==s.k})}});
+ var mi=m.items.filter(function(i){return i.flag=='missing'});if(mi.length)groups.push({s:{t:'未报（显示上次数据）',c:'#dc2626'},g:mi});
+ groups.forEach(function(G){if(!G.g.length)return;
+  if(D){rr(c,M,y,W-2*M,50,10);c.fillStyle=G.s.c;c.fill()}
+  tx(c,G.s.t+'   '+G.g.length+' 队',M+20,y+10,26,true,'#ffffff',D);
+  if(D&&G.s.k!='封存'){fnt(c,20,false);c.fillStyle='rgba(255,255,255,.85)';c.textAlign='right';c.fillText('工时 / Downtime',W-M-20,y+15);c.textAlign='left'}
+  y+=60;
+  G.g.forEach(function(it){var h=card(c,M,y,W-2*M,it,day,G.s.c,false);
+   if(D){c.save();rr(c,M,y,W-2*M,h,12);c.clip();c.fillStyle='#ffffff';c.fillRect(M,y,W-2*M,h);c.fillStyle=G.s.c;c.fillRect(M,y,8,h);c.restore();
+    rr(c,M,y,W-2*M,h,12);c.strokeStyle='#e2e8f0';c.lineWidth=1;c.stroke();card(c,M,y,W-2*M,it,day,G.s.c,true)}
+   y+=h+10});y+=10});
+ tx(c,'工时 / Downtime 单位：小时；日期后的“N天”为距今天数（使用天数）',M+4,y,19,false,'#94a3b8',D);
+ return y+44}
+
+/* ---------- 切换 ---------- */
+function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k!=t);$('t'+k).classList.toggle('on',k==t)});$('barF').classList.toggle('hide',t!='F');
+ if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
+
+buildFill();fillTeams();initHz();roster();
+if(F.lastTeam){$('fTeam').value=F.lastTeam;pickTeam(F.lastTeam)}else bind();
+if(/#?hz/.test(location.hash)||store('td-tab')=='H')tab('H');
+</script></body></html>
