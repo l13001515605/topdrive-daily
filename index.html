@@ -124,7 +124,7 @@ textarea{min-height:60px;resize:vertical}
  <details class="box"><summary>没网或有队没上传：粘贴群消息<span class="s">和后台数据合并</span></summary>
   <div class="hint">在群里多选各队发的「#顶驱日报#」消息 → 复制 → 粘贴到下面。夹杂聊天内容也没关系。</div>
   <textarea id="hIn" style="min-height:120px;margin-top:8px" placeholder="粘贴到这里…"></textarea>
-  <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">识别并生成</button></div>
+  <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">识别、上传并生成</button></div>
  </details>
  <div class="box hide" id="hOut">
   <div class="t">③ 发到群里</div>
@@ -321,7 +321,13 @@ function doParse(){
  var cnt={};rs.forEach(function(r){if(r.date)cnt[r.date]=(cnt[r.date]||0)+1});
  var day=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?1:-1)})[0]||today();
  rs.forEach(function(r){var old=H.last[r.team];if(!old||!old.date||!r.date||r.date>=old.date)H.last[r.team]=r});
- H.day=day;saveHz();roster();render()}
+ H.day=day;$('hDate').value=day;saveHz();roster();render();
+ var c=$('hCode').value.trim();
+ if(!API||!c){toast('已生成汇总图（填了后台口令才会同时上传到后台）');return}
+ var todo=rs.filter(function(r){return r.date}),ok=0,bad=0;
+ toast('正在上传 '+todo.length+' 条到后台…');
+ (function next(i){if(i>=todo.length){toast(bad?('已上传 '+ok+' 条，失败 '+bad+' 条'):('已上传 '+ok+' 条到后台 ✓'));return}
+  api({action:'submit',code:c,rec:todo[i]}).then(function(r){if(r.ok)ok++;else bad++}).catch(function(){bad++}).then(function(){next(i+1)})})(0)}
 function loadServer(){
  var c=$('hCode').value.trim(),d=$('hDate').value||today();
  if(!c)return toast('请输入后台口令');if(!API)return toast('后台还没配置');
@@ -346,7 +352,7 @@ function render(){
  var rep=m.items.filter(function(i){return i.flag=='ok'}).length,miss=m.items.filter(function(i){return i.flag=='missing'});
  $('hStat').innerHTML='<span>日期 '+m.day+'</span><span>已报 '+rep+' 队</span>'+(miss.length?'<span class="bad">未报：'+miss.map(function(i){return i.r.team}).join('、')+'</span>':'<span>需报的队全部到齐</span>')
   +m.items.filter(function(i){return i.flag=='ok'}).map(function(i){var t=hm(i.r.submittedAt);return '<span>✓ '+i.r.team+(t?' '+t:' 群消息')+'</span>'}).join('');
- $('hOut').classList.remove('hide')}
+ $('hOut').classList.remove('hide');setTimeout(function(){$('hOut').scrollIntoView({behavior:'smooth',block:'start'})},100)}
 function saveImg(){var a=document.createElement('a');a.href=$('img').src;a.download='顶驱日报_'+H.day+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('如未下载，请长按/右键图片保存')}
 function alerts(m){var L=[];
  m.items.forEach(function(i){var r=i.r;if(i.flag!='ok')return;
