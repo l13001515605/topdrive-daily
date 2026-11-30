@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>沙特各队顶驱日报</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -70,7 +73,7 @@ input.dp:disabled{background-color:#f8fafc}
 .dpf button{flex:1;border:0;border-radius:10px;padding:11px;font-size:15px;background:#e2e8f0;color:#1e293b}
 #dpMask{align-items:center}
 </style></head><body>
-<header><div class="wrap"><h1>沙特各队顶驱日报</h1>
+<header><div class="wrap"><h1>沙特各队顶驱日报 <small id="ver" style="font-size:12px;font-weight:400;color:#94a3b8"></small></h1>
 <div class="tabs"><button id="tF" class="on" onclick="tab('F')">井队填报</button><button id="tH" onclick="tab('H')">后台汇总</button></div></div></header>
 
 <!-- ============ 填报 ============ -->
@@ -204,11 +207,13 @@ var BASE=[
  ['SP124','孟艳辉','测试','拆封井器、安装采油树、电测；巡回检查','24','0','处理回油压力高故障',null,'MM新件 M23-4119-8','2026-06-06','MM新件 M24-3210-3','2026-06-06','MM旧件 M23-4119-2（已装入执行器）；M23-4119-1','MM旧件 M24-0310-1；M21-2352-2',['2026-11-10','2026-11-14','2026-09-21','','',''],''],
  ['SP154','刘杰','钻井','钻进；巡回检查，保养顶驱，更换钳牙','24','0','',null,'MM M23-4119-6','2026-10-06','MM M24-3210-4','2026-10-06','Packard修复件 18118-1-1','景宏新件 QF23-5-15-ZH-97-C',['2026-11-14','','2026-10-05','','2026-11-30',''],''],
  ['SP160','崔延军','搬家','搬主营房、起井架和底座；导轨抹黄油，接线箱打玻璃胶，变频房就位接线，上顶驱调试','24','0','调试时CB2送不上电，更换CB2后正常',null,'MM新件 18339-1-2','2026-11-14','MM新件 17429-1-5','2026-11-14','无','无',['2026-11-12','2026-11-12','2026-11-12','','',''],'液压油68#，齿轮油220#'],
+ ['SP161','','正常生产','','','','',null,'','','','','','',['','','','','',''],''],
  ['SP165','刘召军','测试','试油；巡回检查','24','0','',null,'新件 18339-1-3','2026-08-18','修复件 M21-2352-3','2026-08-18','MM旧件 M22-4187-7','MM新件 SN 52573',['2026-08-10','','','','',''],''],
  ['SP167','','钻井','起钻，电测','24','0','',null,'新件 SN1 8575-1-2','2026-10-01','修复件 M22-3921-6','2026-10-01','','',['2026-09-24','2026-10-01','2026-10-02','2026-10-01','',''],'齿轮油220#，液压油68#；上旋塞序列号“SN1 8575-1-2”待核对'],
  ['SP257','','封存','已入库待启动（22979顶驱 2026.10.13 维保封存，日报停发）','','','',null,'Packard新件 20633-1-5','2026-09-16','景宏新件 QF24-4-21-ZH-118-C','2026-09-16','Packard旧件 20117-1-3','旧件 P/N 9503376103',['2026-09-22','2026-08-12','2026-04-09','','','2026-08-05'],'回转锁销为修复件'],
  ['SP258','','封存','已入库待启动（17559顶驱 2026.10.18 维保封存，日报停发）','','','',null,'Packard新件 26360-1-2','2026-09-18','MM新件 M25-2276-1','2026-06-29','Packard新件 20633-1-4','景宏新件 SN7-1-0825（试用）',['2026-09-29','','2026-06-17','2026-09-24','2026-09-24','2026-08-25'],'回转锁销为新件']
 ].map(mk);
+BASE.forEach(function(b){if(!b.job&&!b.up)b.date=''}); /* 新加的队没有历史数据 */
 function baseOf(t){for(var i=0;i<BASE.length;i++)if(BASE[i].team==t)return clone(BASE[i]);return null}
 
 /* ---------- 工具 ---------- */
@@ -380,12 +385,14 @@ function shareOut(){navigator.share({text:$('outTxt').textContent}).catch(functi
 
 /* ---------- 汇总页 ---------- */
 var H=store('td-hz-v1');
-function initHz(){if(!H||!H.last){H={last:{},day:''};BASE.forEach(function(b){H.last[b.team]=clone(b)})}}
+function initHz(){if(!H||!H.last)H={last:{},day:''};H.removed=H.removed||[];
+ /* 名单里新增的队（如 SP161）自动补进来，手动移除过的不再加 */
+ BASE.forEach(function(b){if(!H.last[b.team]&&H.removed.indexOf(b.team)<0)H.last[b.team]=clone(b)})}
 function saveHz(){store('td-hz-v1',H)}
 function resetHz(){if(!confirm('恢复为初始名单和 11.30 数据？'))return;H=null;initHz();saveHz();roster();$('hOut').classList.add('hide');$('hStat').innerHTML='';toast('已恢复')}
 function roster(){var ts=Object.keys(H.last).sort(function(a,b){return num(a)-num(b)});
  $('hRoster').innerHTML=ts.map(function(t){return '<span>'+t+'<b onclick="rmTeam(\''+t+'\')">×</b></span>'}).join('')}
-function rmTeam(t){if(!confirm('从名单移除 '+t+'？'))return;delete H.last[t];saveHz();roster();if(H.day)render()}
+function rmTeam(t){if(!confirm('从名单移除 '+t+'？'))return;delete H.last[t];H.removed=H.removed||[];if(H.removed.indexOf(t)<0)H.removed.push(t);saveHz();roster();if(H.day)render()}
 function pasteClip(){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){$('hIn').value=t;toast('已粘贴')},function(){toast('无法读取剪贴板，请长按输入框粘贴')})}else toast('请长按输入框粘贴')}
 function doParse(){
  var rs=parseAll($('hIn').value);
@@ -450,6 +457,7 @@ function alerts(m){var L=[];
   if(+r.down>0)L.push({c:'#b91c1c',t:r.team+'  Downtime '+r.down+'h'+(one(r.issue)?'：'+one(r.issue):'')});
   else if(one(r.issue))L.push({c:'#9a3412',t:r.team+'  '+one(r.issue)})});
  return L}
+function lastTxt(d){return d?'上次上报 '+md(d):'暂无日报记录'}
 function hrs(r){return (r.hours!==''&&r.hours!=null)?(r.hours+'h/'+(r.down||0)):''}
 /* 队号转成粗体字符，QQ/微信里也能显示加粗 */
 function bold(s){return String(s).replace(/[A-Za-z0-9]/g,function(ch){var c=ch.charCodeAt(0);
@@ -463,7 +471,7 @@ function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='o
   toText(r).split('\n').slice(1).forEach(function(s){L.push(s)})}
  L.push('','三、运行井队（'+m.run.length+'队）');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
  L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
- L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  上次上报 '+md(i.r.date))});else L.push('无，全部已报');
+ L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  '+lastTxt(i.r.date))});else L.push('无，全部已报');
  return L.join('\n')}
 function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
@@ -542,7 +550,7 @@ function paint(c,m,D){
  if(m.stop.length)cards(m.stop,'#6e6e6e');else listBox([{t:'无',c:'#64748b'}],'#fff','#e2e8f0');
  /* 五、未报井队 */
  bar('五、未报井队   '+m.miss.length+' 队','#dc2626');
- listBox(m.miss.length?m.miss.map(function(i){return {t:i.r.team+'    上次上报 '+md(i.r.date),c:'#b91c1c'}}):[{t:'无，全部已报',c:'#16a34a'}],'#fef2f2','#fecaca');
+ listBox(m.miss.length?m.miss.map(function(i){return {t:i.r.team+'    '+lastTxt(i.r.date),c:'#b91c1c'}}):[{t:'无，全部已报',c:'#16a34a'}],'#fef2f2','#fecaca');
  tx(c,'工时 / Downtime 单位：小时；日期后的“N天”为距今天数（使用天数）',M+4,y,19,false,'#94a3b8',D);
  return y+44}
 
@@ -566,6 +574,12 @@ function pickDP(s){var el=DP.el;closeDP();if(!el)return;el.value=s;
 function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k!=t);$('t'+k).classList.toggle('on',k==t)});$('barF').classList.toggle('hide',t!='F');
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
+/* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
+var VER='v10';$('ver').textContent=VER;
+(function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
+ fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
+  if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1]+Date.now())}).catch(function(){})}catch(e){}})();
 buildFill();fillTeams();initHz();roster();
 $('hDate').value=today();$('hCode').value=store('td-admin')||'';$('hInsp').value=(H.insp||{})[today()]||'';
 if(F.lastTeam){$('fTeam').value=F.lastTeam;pickTeam(F.lastTeam)}else bind();
