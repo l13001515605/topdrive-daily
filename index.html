@@ -105,7 +105,7 @@ textarea{min-height:60px;resize:vertical}
 
  <div class="box">
   <label style="margin-top:0">今日重点工作</label>
-  <textarea id="fNote" data-k="note" placeholder="写今日重点工作内容和故障"></textarea>
+  <textarea id="fNote" data-k="note" placeholder="例：更换齿轮油、更换旋塞等"></textarea>
  </div>
 </div>
 
@@ -119,7 +119,7 @@ textarea{min-height:60px;resize:vertical}
  </div>
  <div class="box">
   <div class="t">① 没网或队上未上传：粘贴群消息</div>
-  <div class="hint">在群里多选各队发的「【顶驱】」日报 → 复制 → 粘贴到下面，夹杂聊天内容也没关系。识别后会上传到后台。</div>
+  <div class="hint">在群里多选各队发的「#队号」开头的日报 → 复制 → 粘贴到下面，夹杂聊天内容也没关系。识别后会上传到后台。</div>
   <textarea id="hIn" style="min-height:100px;margin-top:8px" placeholder="粘贴到这里…（所有队都已上传就不用管）"></textarea>
   <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">识别并上传</button></div>
  </div>
@@ -149,7 +149,7 @@ textarea{min-height:60px;resize:vertical}
 
 <div class="mask" id="mask" onclick="if(event.target===this)closeOut()"><div class="sheet">
  <div class="t">日报预览</div>
- <div class="hint">点「复制」，到群里粘贴发送。请保留开头的「【顶驱】」，汇总时靠它识别。</div>
+ <div class="hint">点「复制」，到群里粘贴发送。请保留开头的「#队号」，汇总时靠它识别。</div>
  <pre id="outTxt"></pre>
  <div class="btns"><button class="alt" onclick="closeOut()">返回修改</button><button onclick="copyOut()">复制</button><button id="shareBtn" onclick="shareOut()">分享…</button></div>
 </div></div>
@@ -163,7 +163,7 @@ var STC={};ST.forEach(function(s){STC[s.k]=s.c});
 var REP=['冲管','齿轮油','液压油','保护接头','钳牙','回转锁销'];
 var PAR=[['motor','主电机','℃'],['gear','齿轮油','℃'],['hyd','液压油','℃'],['volt','进线','V'],['torque','最大扭矩',''],['hum','房湿度','%'],['fan','风机','V']];
 var CHIPS=['钻进','起钻','下钻','循环','下套管','固井','电测','试压','放喷','试油','打捞','巡回检查','日常保养','保养顶驱','搬家','安装调试'];
-var MARK='【顶驱】',OLDMARK='#顶驱日报#';
+var MARK='#',OLDMARK='#顶驱日报#';
 var RUN=['钻井','测试','搬家'],STOP=['停待','封存'];
 
 function blank(t){var r={team:t||'',lead:'',date:'',status:'钻井',job:'',hours:'',down:'',issue:'',par:{},extra:'',up:'',upD:'',dn:'',dnD:'',spUp:'',spDn:'',rep:{},note:''};return r}
@@ -227,7 +227,8 @@ function fromMD(s,ref){s=String(s||'').trim();var f=normDate(s);if(f)return f;va
  var R=ref||today(),y=+R.slice(0,4),d=y+'-'+pad(+m[1])+'-'+pad(+m[2]);if(d>R)d=(y-1)+'-'+pad(+m[1])+'-'+pad(+m[2]);return d}
 function parseAll(txt){
  txt=String(txt||'').replace(/\r/g,'');
- var out=parseOld(txt),parts=txt.split(MARK);
+ /* 每条日报以「#队号」开头（兼容早先的「【顶驱】」） */
+ var out=parseOld(txt),parts=('\n'+txt.replace(/【顶驱】/g,'\n#')).split(/\n[ \t]*#(?=[ \t]*[A-Za-z]{1,4}\d)/);
  for(var i=1;i<parts.length;i++){
   var lines=parts[i].split('\n'),tk=lines[0].trim().split(/\s+/);
   var team=(tk.shift()||'').toUpperCase();if(!/^[A-Z0-9-]{2,12}$/.test(team))continue;
@@ -236,6 +237,7 @@ function parseAll(txt){
    if(/^\d{1,2}\.\d{1,2}$/.test(t)||normDate(t))ds=t;else if(STC[t])r.status=t;else if(hm2){r.hours=hm2[1];r.down=hm2[2]}else lead.push(t)});
   r.lead=lead.join(' ');r.date=fromMD(ds,today());if(!r.date)continue;
   for(var j=1;j<lines.length;j++){
+   if(/^\s*#/.test(lines[j]))break;
    var m=/^\s*(工况|重点|异常|旋塞|备用|更换|参数)\s*[：:]\s*(.*)$/.exec(lines[j]);if(!m)continue;
    var k=m[1],v=m[2].trim();
    if(k=='工况')r.job=dash(v);else if(k=='重点')r.note=v;else if(k=='异常')r.issue=v;
@@ -258,6 +260,7 @@ function parseOld(txt){
   var team=(h[0]||'').replace(/\s+/g,'').toUpperCase();if(!team)continue;
   var r=blank(team);r.lead=(h[1]||'').trim();r.date=normDate(h[2]);r.status='';
   for(var j=1;j<lines.length;j++){
+   if(/^\s*(#|【顶驱】)/.test(lines[j]))break;
    var m=/^\s*(状态|工况|工时|异常|参数|上旋塞|下旋塞|备用上|备用下|更换|备注)\s*[：:]\s*(.*)$/.exec(lines[j]);if(!m)continue;
    var k=m[1],v=m[2].trim();
    if(k=='状态')r.status=v;else if(k=='工况')r.job=dash(v);else if(k=='异常')r.issue=v;else if(k=='备注')r.note=v;
@@ -353,7 +356,7 @@ function rmTeam(t){if(!confirm('从名单移除 '+t+'？'))return;delete H.last[
 function pasteClip(){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){$('hIn').value=t;toast('已粘贴')},function(){toast('无法读取剪贴板，请长按输入框粘贴')})}else toast('请长按输入框粘贴')}
 function doParse(){
  var rs=parseAll($('hIn').value);
- if(!rs.length)return toast('没找到「【顶驱】」开头的日报');
+ if(!rs.length)return toast('没找到「#队号」开头的日报');
  var cnt={};rs.forEach(function(r){cnt[r.date]=(cnt[r.date]||0)+1});
  var day=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?1:-1)})[0]||today();
  rs.forEach(function(r){var old=H.last[r.team];if(!old||!old.date||r.date>=old.date)H.last[r.team]=r});
@@ -407,15 +410,21 @@ function alerts(m){var L=[];
   else if(one(r.issue))L.push({c:'#9a3412',t:r.team+'  '+one(r.issue)})});
  return L}
 function hrs(r){return (r.hours!==''&&r.hours!=null)?(r.hours+'h/'+(r.down||0)):''}
-function copySumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
+/* 队号转成粗体字符，QQ/微信里也能显示加粗 */
+function bold(s){return String(s).replace(/[A-Za-z0-9]/g,function(ch){var c=ch.charCodeAt(0);
+ return String.fromCodePoint(c<=57?0x1D7CE+c-48:(c<=90?0x1D400+c-65:0x1D41A+c-97))})}
+function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
  var L=['【沙特各队顶驱日报】'+md(m.day)+'（周'+wk(m.day)+'）已报 '+ok+'/'+need];
- var al=alerts(m);L.push('','一、今日关注');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
- L.push('','二、顶驱巡检工作');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
- function team(i){var r=i.r,h=hrs(r);L.push(r.team+' '+r.status+'｜'+(one(r.job)||'—')+(h?'｜'+h:'')+(i.flag=='sealed'?'（沿用'+md(r.date)+'）':''));if(i.flag=='ok'&&one(r.note))L.push('  重点：'+one(r.note))}
- L.push('','三、运行井队（'+m.run.length+'队）');if(m.run.length)m.run.forEach(team);else L.push('无');
- L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(team);else L.push('无');
- L.push('','五、未报井队（'+m.miss.length+'队）');L.push(m.miss.length?m.miss.map(function(i){return i.r.team}).join('、'):'无');
- copyText(L.join('\n'),'文字版已复制')}
+ var al=alerts(m);L.push('','━━ 一、今日关注 ━━');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
+ L.push('','━━ 二、顶驱巡检工作 ━━');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
+ function team(i,mark){var r=i.r,h=hrs(r);
+  L.push('',mark+' '+bold(r.team)+'  '+(r.lead?r.lead+' ':'')+r.status+(i.flag=='ok'&&h?'｜'+h:'')+(i.flag!='ok'?'｜沿用'+md(r.date):''));
+  toText(r).split('\n').slice(1).forEach(function(s){L.push(s)})}
+ L.push('','━━ 三、运行井队（'+m.run.length+'队）━━');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
+ L.push('','━━ 四、停待井队（'+m.stop.length+'队）━━');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
+ L.push('','━━ 五、未报井队（'+m.miss.length+'队）━━');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  上次上报 '+md(i.r.date))});else L.push('无，全部已报');
+ return L.join('\n')}
+function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
 /* ---------- 画图 ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
