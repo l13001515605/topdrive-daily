@@ -56,7 +56,7 @@ textarea{min-height:60px;resize:vertical}
 .hide{display:none}
 </style></head><body>
 <header><div class="wrap"><h1>沙特各队顶驱日报</h1>
-<div class="tabs"><button id="tF" class="on" onclick="tab('F')">我来填报</button><button id="tH" onclick="tab('H')">后台汇总</button></div></div></header>
+<div class="tabs"><button id="tF" class="on" onclick="tab('F')">井队填报</button><button id="tH" onclick="tab('H')">后台汇总</button></div></div></header>
 
 <!-- ============ 填报 ============ -->
 <div id="pF" class="wrap">
@@ -70,9 +70,7 @@ textarea{min-height:60px;resize:vertical}
  </div>
 
  <div class="box">
-  <div class="t">今日状态</div>
-  <div class="seg" id="fSt"></div>
-  <label>当日工况</label>
+  <label style="margin-top:0">当日工况</label>
   <textarea id="fJob" data-k="job" placeholder="例：钻进；巡回检查，保养顶驱"></textarea>
   <div class="chips" id="fChips"></div>
   <div class="hint hide" id="fYest"></div>
@@ -162,7 +160,7 @@ var ST=[{k:'钻井',t:'钻井作业中',c:'#2e7d5a'},{k:'测试',t:'测试 / 完
 var STC={};ST.forEach(function(s){STC[s.k]=s.c});
 var REP=['冲管','齿轮油','液压油','保护接头','钳牙','回转锁销'];
 var PAR=[['motor','主电机','℃'],['gear','齿轮油','℃'],['hyd','液压油','℃'],['volt','进线','V'],['torque','最大扭矩',''],['hum','房湿度','%'],['fan','风机','V']];
-var CHIPS=['钻进','起钻','下钻','循环','下套管','固井','电测','试压','放喷','试油','打捞','巡回检查','日常保养','保养顶驱','搬家','安装调试'];
+var CHIPS=['钻进','起下钻','固井','循环','下套管','候凝','电测','试压','试油','安装','搬迁','拆设备','入库','封存'];
 var MARK='#',OLDMARK='#顶驱日报#';
 var RUN=['钻井','测试','搬家'],STOP=['停待','封存'];
 
@@ -212,12 +210,12 @@ function paramStr(r){var p=[];PAR.forEach(function(x){var v=(r.par||{})[x[0]];if
 更换：冲管09.22 齿轮油11.09
 参数：… */
 function toText(r){
- var h=MARK+r.team+(r.lead?' '+r.lead:'')+' '+md(r.date)+' '+r.status+((r.hours!==''&&r.hours!=null)?' '+r.hours+'h/'+(r.down||0):'');
+ var h=MARK+r.team+(r.lead?' '+r.lead:'')+' '+md(r.date)+((r.hours!==''&&r.hours!=null)?' '+r.hours+'h/'+(r.down||0):'');
  var L=[h,'工况：'+(one(r.job)||'—')];
  if(one(r.note))L.push('重点：'+one(r.note));
  if(one(r.issue))L.push('异常：'+one(r.issue));
- L.push('旋塞：上 '+(r.up||'—')+(r.upD?'（'+md(r.upD)+'）':'')+'｜下 '+(r.dn||'—')+(r.dnD?'（'+md(r.dnD)+'）':''));
- if(r.spUp||r.spDn)L.push('备用：上 '+(r.spUp||'—')+'｜下 '+(r.spDn||'—'));
+ L.push('旋塞：上：'+(r.up||'—')+(r.upD?'（'+md(r.upD)+'）':'')+'｜下：'+(r.dn||'—')+(r.dnD?'（'+md(r.dnD)+'）':''));
+ if(r.spUp||r.spDn)L.push('备用：上：'+(r.spUp||'—')+'｜下：'+(r.spDn||'—'));
  var rp=[];REP.forEach(function(k){if(r.rep[k])rp.push(k+md(r.rep[k]))});if(rp.length)L.push('更换：'+rp.join(' '));
  var p=paramStr(r);if(p)L.push('参数：'+p);
  return L.join('\n')}
@@ -241,14 +239,22 @@ function parseAll(txt){
    var m=/^\s*(工况|重点|异常|旋塞|备用|更换|参数)\s*[：:]\s*(.*)$/.exec(lines[j]);if(!m)continue;
    var k=m[1],v=m[2].trim();
    if(k=='工况')r.job=dash(v);else if(k=='重点')r.note=v;else if(k=='异常')r.issue=v;
-   else if(k=='旋塞'||k=='备用'){v.split(/[｜|]/).forEach(function(seg){var q=/^\s*(上|下)\s*(.*?)\s*(?:[（(](\d{1,2}\.\d{1,2})[）)])?\s*$/.exec(seg);if(!q)return;
+   else if(k=='旋塞'||k=='备用'){v.split(/[｜|]/).forEach(function(seg){var q=/^\s*(上|下)\s*[：:]?\s*(.*?)\s*(?:[（(](\d{1,2}\.\d{1,2})[）)])?\s*$/.exec(seg);if(!q)return;
      var t2=dash(q[2]),d2=q[3]?fromMD(q[3],r.date):'';
      if(k=='旋塞'){if(q[1]=='上'){r.up=t2;r.upD=d2}else{r.dn=t2;r.dnD=d2}}else{if(q[1]=='上')r.spUp=t2;else r.spDn=t2}})}
    else if(k=='更换'){v.split(/[\s｜|，,]+/).forEach(function(seg){var q=/^(冲管|齿轮油|液压油|保护接头|钳牙|回转锁销)\s*(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\.\d{1,2})$/.exec(seg);if(q)r.rep[q[1]]=fromMD(q[2],r.date)})}
    else if(k=='参数')parsePar(r,v)}
-  if(!STC[r.status])r.status='钻井';
+  if(!STC[r.status])r.status=deriveStatus(r.job);
   out.push(r)}
  return out}
+/* 不再手选状态，按当日工况自动归类：封存/入库→封存，停待→停待，搬迁/拆设备/安装→搬家，只有试油试压→测试，其余→钻井 */
+function deriveStatus(job){var j=String(job||'');
+ if(/封存|入库/.test(j))return '封存';
+ if(/停待|待命|等待|停工/.test(j))return '停待';
+ if(/钻进|起下钻|起钻|下钻|下套管|固井|候凝|侯凝|循环/.test(j))return '钻井';
+ if(/搬迁|搬家|拆设备|安装/.test(j))return '搬家';
+ if(/试油|试压|测试|完井/.test(j))return '测试';
+ return '钻井'}
 function parsePar(r,v){var ex=[];v.split(/[｜|]/).forEach(function(seg){seg=seg.trim();if(!seg)return;var hit=false;
   for(var q=0;q<PAR.length;q++)if(seg.indexOf(PAR[q][1])==0){var nm=/-?[\d.]+/.exec(seg.slice(PAR[q][1].length));if(nm){r.par[PAR[q][0]]=nm[0];hit=true}break}
   if(!hit)ex.push(seg)});r.extra=ex.join('；')}
@@ -312,7 +318,7 @@ function upload(){var m=validate();if(m)return toast(m);
   if(r.ok){cur.srcDate=cur.date;save();toast(r.updated?'已重新上传 ✓（以这次为准）':'上传成功 ✓')}
   else toast('上传失败：'+r.error)
  }).catch(function(){toast('网络不通，上传失败。可以先点“复制发群”')}).then(function(){b.disabled=false;b.textContent='上传日报'})}
-function save(){if(cur){F.recs[cur.team]=cur}store('td-fill-v1',F)}
+function save(){if(cur){if(one(cur.job))cur.status=deriveStatus(cur.job);F.recs[cur.team]=cur}store('td-fill-v1',F)}
 function setv(k,v){if(!cur)return;cur[k]=v;save();if(k=='status')paintSeg();if(k=='extra')parSum()}
 function bind(){
  var on=!!cur;document.querySelectorAll('#pF input,#pF textarea').forEach(function(e){if(e.id!='fTeam'&&e.id!='fCode')e.disabled=!on});
@@ -325,7 +331,7 @@ function bind(){
  var y=$('fYest');if(cur&&cur.yJob&&!cur.job){y.innerHTML='上次（'+md(cur.yDate)+'）：'+esc(cur.yJob)+' <button onclick="useYest()">沿用</button>';y.classList.remove('hide')}else y.classList.add('hide')}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function useYest(){cur.job=cur.yJob;save();bind()}
-function paintSeg(){var s=cur?cur.status:'';$('fSt').innerHTML=ST.map(function(x){var o=x.k==s;return '<button class="'+(o?'on':'')+'" style="'+(o?'background:'+x.c:'')+'" onclick="setv(\'status\',\''+x.k+'\')">'+x.k+'</button>'}).join('')}
+function paintSeg(){if(!$('fSt'))return;var s=cur?cur.status:'';$('fSt').innerHTML=ST.map(function(x){var o=x.k==s;return '<button class="'+(o?'on':'')+'" style="'+(o?'background:'+x.c:'')+'" onclick="setv(\'status\',\''+x.k+'\')">'+x.k+'</button>'}).join('')}
 function parSum(){$('sPar').textContent=cur?(paramStr(cur)||'没有就不填'):''}
 function normalDay(){if(!cur)return toast('先选择队号');cur.hours='24';cur.down='0';save();$('fHours').value='24';$('fDown').value='0';toast('已填：24小时，无Downtime')}
 function todayTo(k){if(!cur)return;cur[k]=cur.date||today();save();bind();toast('已填 '+md(cur[k]))}
@@ -415,14 +421,14 @@ function bold(s){return String(s).replace(/[A-Za-z0-9]/g,function(ch){var c=ch.c
  return String.fromCodePoint(c<=57?0x1D7CE+c-48:(c<=90?0x1D400+c-65:0x1D41A+c-97))})}
 function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
  var L=['【沙特各队顶驱日报】'+md(m.day)+'（周'+wk(m.day)+'）已报 '+ok+'/'+need];
- var al=alerts(m);L.push('','━━ 一、今日关注 ━━');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
- L.push('','━━ 二、顶驱巡检工作 ━━');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
- function team(i,mark){var r=i.r,h=hrs(r);
-  L.push('',mark+' '+bold(r.team)+'  '+(r.lead?r.lead+' ':'')+r.status+(i.flag=='ok'&&h?'｜'+h:'')+(i.flag!='ok'?'｜沿用'+md(r.date):''));
+ var al=alerts(m);L.push('','一、今日关注');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
+ L.push('','二、顶驱巡检工作');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
+ function team(i,mark){var r=i.r,h=hrs(r),tail=[];if(r.lead)tail.push(r.lead);if(i.flag=='ok'&&h)tail.push(h);if(i.flag!='ok')tail.push('沿用'+md(r.date));
+  L.push('',mark+' '+bold(r.team)+(tail.length?'  '+tail.join('｜'):''));
   toText(r).split('\n').slice(1).forEach(function(s){L.push(s)})}
- L.push('','━━ 三、运行井队（'+m.run.length+'队）━━');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
- L.push('','━━ 四、停待井队（'+m.stop.length+'队）━━');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
- L.push('','━━ 五、未报井队（'+m.miss.length+'队）━━');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  上次上报 '+md(i.r.date))});else L.push('无，全部已报');
+ L.push('','三、运行井队（'+m.run.length+'队）');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
+ L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
+ L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  上次上报 '+md(i.r.date))});else L.push('无，全部已报');
  return L.join('\n')}
 function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
@@ -446,7 +452,7 @@ function card(c,x,y,w,it,day,col,D){
  tx(c,r.lead||'',ix+118,cy+7,23,false,'#64748b',D);
  var jx=ix+210,jw=iw-210-140;
  var sc=STC[r.status]||col;
- var jh=rich(c,[{t:r.status+'  ',s:25,b:1,c:sc},{t:one(r.job)||'—',s:25,c:dim?'#64748b':'#1e293b'},dim?{t:'  沿用'+md(r.date),s:19,c:'#94a3b8',dy:4}:null],jx,cy+5,jw,36,D);
+ var jh=rich(c,[{t:one(r.job)||'—',s:25,c:dim?'#64748b':'#1e293b'},dim?{t:'  沿用'+md(r.date),s:19,c:'#94a3b8',dy:4}:null],jx,cy+5,jw,36,D);
  var right,rc;
  if(it.flag=='ok'&&r.hours!==''&&r.hours!=null){right=r.hours+' / '+(r.down||0);rc=(+r.down>0)?'#dc2626':sc}else{right=r.status;rc=sc}
  if(D){fnt(c,30,true);c.fillStyle=rc;c.textAlign='right';c.fillText(right,ix+iw,cy+2);c.textAlign='left'}
