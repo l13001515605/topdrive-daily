@@ -56,7 +56,7 @@ textarea{min-height:60px;resize:vertical}
 .hide{display:none}
 </style></head><body>
 <header><div class="wrap"><h1>沙特各队顶驱日报</h1>
-<div class="tabs"><button id="tF" class="on" onclick="tab('F')">我来填报</button><button id="tH" onclick="tab('H')">汇总出图</button></div></div></header>
+<div class="tabs"><button id="tF" class="on" onclick="tab('F')">我来填报</button><button id="tH" onclick="tab('H')">后台汇总</button></div></div></header>
 
 <!-- ============ 填报 ============ -->
 <div id="pF" class="wrap">
@@ -66,6 +66,8 @@ textarea{min-height:60px;resize:vertical}
    <div><label>日期</label><input type="date" id="fDate" onchange="setv('date',this.value)"></div>
   </div>
   <label>负责人</label><input id="fLead" data-k="lead" placeholder="姓名">
+  <div id="codeRow"><label>填报口令（只需填一次，向汇总负责人要）</label><input id="fCode" inputmode="numeric" autocomplete="off"></div>
+  <div class="hint hide" id="fPulled"></div>
  </div>
 
  <div class="box">
@@ -111,12 +113,19 @@ textarea{min-height:60px;resize:vertical}
 <!-- ============ 汇总 ============ -->
 <div id="pH" class="wrap hide">
  <div class="box">
-  <div class="t">① 把群里各队的日报粘贴进来</div>
-  <div class="hint">在群里长按/多选各队发的「#顶驱日报#」消息 → 复制 → 粘贴到下面。夹杂聊天内容也没关系，会自动识别。</div>
-  <textarea id="hIn" style="min-height:120px;margin-top:8px" placeholder="粘贴到这里…"></textarea>
-  <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">② 生成汇总图</button></div>
+  <div class="t">后台：各队已上传的日报</div>
+  <div class="r2">
+   <div><label>日期</label><input type="date" id="hDate"></div>
+   <div><label>后台口令</label><input id="hCode" autocomplete="off"></div>
+  </div>
+  <div class="btns" style="margin-top:10px"><button onclick="loadServer()">加载并生成汇总图</button></div>
   <div class="stat" id="hStat"></div>
  </div>
+ <details class="box"><summary>没网或有队没上传：粘贴群消息<span class="s">和后台数据合并</span></summary>
+  <div class="hint">在群里多选各队发的「#顶驱日报#」消息 → 复制 → 粘贴到下面。夹杂聊天内容也没关系。</div>
+  <textarea id="hIn" style="min-height:120px;margin-top:8px" placeholder="粘贴到这里…"></textarea>
+  <div class="btns" style="margin-top:10px"><button class="alt" onclick="pasteClip()">从剪贴板粘贴</button><button onclick="doParse()">识别并生成</button></div>
+ </details>
  <div class="box hide" id="hOut">
   <div class="t">③ 发到群里</div>
   <div class="hint">手机：长按图片 → 保存/发送给朋友；电脑：点「保存图片」或右键复制图片。</div>
@@ -129,7 +138,7 @@ textarea{min-height:60px;resize:vertical}
  </details>
 </div>
 
-<div class="bar" id="barF"><div class="in"><button onclick="openOut()">生成日报，发到群里</button></div></div>
+<div class="bar" id="barF"><div class="in"><button class="alt" onclick="openOut()">复制发群</button><button id="upBtn" onclick="upload()">上传日报</button></div></div>
 
 <div class="mask" id="mask" onclick="if(event.target===this)closeOut()"><div class="sheet">
  <div class="t">日报预览</div>
@@ -233,14 +242,41 @@ function pickTeam(t){
  if(t=='+'){var n=prompt('输入队号，例如 SP170');if(!n){$('fTeam').value=cur?cur.team:'';return}t=n.replace(/\s+/g,'').toUpperCase();if(!F.recs[t])F.recs[t]=blank(t);fillTeams();$('fTeam').value=t}
  if(!t){cur=null;bind();return}
  var r=F.recs[t]?clone(F.recs[t]):(baseOf(t)||blank(t));
- var td=today();
+ if(!r.srcDate)r.srcDate=r.date;
+ cur=roll(r);F.lastTeam=t;save();bind();$('fPulled').classList.add('hide');pullLast(t)}
+function roll(r){var td=today();
  if(r.date!=td){ /* 新的一天：清空当日内容，保留旋塞、备件、更换日期等 */
-  r.yJob=r.job;r.yDate=r.date;r.job='';r.issue='';r.hours='';r.down='';r.date=td}
- cur=r;F.lastTeam=t;save();bind()}
+  r.srcDate=r.date;r.yJob=r.job;r.yDate=r.date;r.job='';r.issue='';r.hours='';r.down='';r.date=td}
+ return r}
+/* ---------- 后台连接 ---------- */
+var API='https://script.google.com/macros/s/AKfycbyB-snFAqiIFxuNNyr6AEHe2ONVhqWigv9ybJszziBn4ecvjPkxLtk_NUr7zM52EZE/exec';
+function api(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function pullLast(t){var c=store('td-code');if(!API||!c)return;
+ api({action:'last',code:c,team:t}).then(function(res){
+  if(!res.ok||!res.rec||!cur||cur.team!=t)return;var s=res.rec;
+  if(cur.srcDate&&s.date<=cur.srcDate&&!(s.date==cur.date&&!cur.job))return;
+  var r=clone(s);delete r.submittedAt;r.srcDate=r.date;cur=roll(r);save();bind();
+  var p=$('fPulled');p.textContent='已从后台带入 '+md(s.date)+(s.date==today()?'（今天已上传过，可修改后重新上传）':' 的数据，只需改今天变化的内容');p.classList.remove('hide')
+ }).catch(function(){})}
+function validate(){
+ if(!cur)return '先选择队号';
+ if(!one(cur.job))return '请填写当日工况';
+ if(cur.status!='封存'&&cur.hours==='')return '请填写工作时间（正常就点绿色按钮）';
+ return ''}
+function upload(){var m=validate();if(m)return toast(m);
+ var c=$('fCode').value.trim()||store('td-code')||'';
+ if(!c){$('codeRow').classList.remove('hide');$('fCode').focus();return toast('请先填写填报口令')}
+ if(!API)return toast('后台还没配置，请先用“复制发群”');
+ var b=$('upBtn');b.disabled=true;b.textContent='上传中…';
+ var rec=clone(cur);delete rec.yJob;delete rec.yDate;delete rec.srcDate;
+ api({action:'submit',code:c,rec:rec}).then(function(r){
+  if(r.ok){store('td-code',c);$('codeRow').classList.add('hide');cur.srcDate=cur.date;save();toast(r.updated?'已重新上传 ✓（覆盖今天之前那次）':'上传成功 ✓')}
+  else{if(/口令/.test(r.error)){store('td-code','');$('codeRow').classList.remove('hide')}toast('上传失败：'+r.error)}
+ }).catch(function(){toast('网络不通，上传失败。可以先点“复制发群”')}).then(function(){b.disabled=false;b.textContent='上传日报'})}
 function save(){if(cur){F.recs[cur.team]=cur}store('td-fill-v1',F)}
 function setv(k,v){if(!cur)return;cur[k]=v;save();if(k=='status')paintSeg();if(k=='extra')parSum()}
 function bind(){
- var on=!!cur;document.querySelectorAll('#pF input,#pF textarea').forEach(function(e){if(e.id!='fTeam')e.disabled=!on});
+ var on=!!cur;document.querySelectorAll('#pF input,#pF textarea').forEach(function(e){if(e.id!='fTeam'&&e.id!='fCode')e.disabled=!on});
  var r=cur||blank();
  $('fDate').value=r.date||'';
  document.querySelectorAll('#pF [data-k]').forEach(function(e){e.value=r[e.getAttribute('data-k')]||''});
@@ -264,9 +300,7 @@ function setPar(k,v){if(!cur)return;cur.par[k]=v.trim();save();parSum()}
 function setRep(i,v){if(!cur)return;if(v)cur.rep[REP[i]]=v;else delete cur.rep[REP[i]];save()}
 function chip(x){if(!cur)return toast('先选择队号');cur.job=cur.job?cur.job.replace(/[；，、\s]+$/,'')+'，'+x:x;save();$('fJob').value=cur.job;$('fYest').classList.add('hide')}
 function openOut(){
- if(!cur)return toast('先选择队号');
- if(!one(cur.job))return toast('请填写当日工况');
- if(cur.status!='封存'&&cur.hours==='')return toast('请填写工作时间（正常就点绿色按钮）');
+ var m=validate();if(m)return toast(m);
  $('outTxt').textContent=toText(cur);$('shareBtn').style.display=navigator.share?'':'none';$('mask').classList.add('on')}
 function closeOut(){$('mask').classList.remove('on')}
 function copyOut(){copyText($('outTxt').textContent,'已复制，去群里粘贴发送')}
@@ -288,6 +322,17 @@ function doParse(){
  var day=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?1:-1)})[0]||today();
  rs.forEach(function(r){var old=H.last[r.team];if(!old||!old.date||!r.date||r.date>=old.date)H.last[r.team]=r});
  H.day=day;saveHz();roster();render()}
+function loadServer(){
+ var c=$('hCode').value.trim(),d=$('hDate').value||today();
+ if(!c)return toast('请输入后台口令');if(!API)return toast('后台还没配置');
+ toast('加载中…');
+ api({action:'list',code:c,date:d}).then(function(r){
+  if(!r.ok)return toast('加载失败：'+r.error);
+  store('td-admin',c);
+  r.recs.forEach(function(x){H.last[x.team]=x});
+  H.day=d;saveHz();roster();render();toast('已加载 '+r.recs.filter(function(x){return x.date==d}).length+' 个队的日报')
+ }).catch(function(){toast('网络不通，加载失败')})}
+function hm(s){var m=/\d{1,2}:\d{2}/.exec(String(s||''));return m?m[0]:''}
 function model(){
  var day=H.day,items=[];
  Object.keys(H.last).sort(function(a,b){return num(a)-num(b)}).forEach(function(t){var r=H.last[t],fresh=r.date==day;
@@ -299,7 +344,8 @@ function render(){
  cv.height=h;paint(cv.getContext('2d'),m,true);
  try{$('img').src=cv.toDataURL('image/png')}catch(e){toast('生成图片失败')}
  var rep=m.items.filter(function(i){return i.flag=='ok'}).length,miss=m.items.filter(function(i){return i.flag=='missing'});
- $('hStat').innerHTML='<span>日期 '+m.day+'</span><span>已报 '+rep+' 队</span>'+(miss.length?'<span class="bad">未报：'+miss.map(function(i){return i.r.team}).join('、')+'</span>':'<span>需报的队全部到齐</span>');
+ $('hStat').innerHTML='<span>日期 '+m.day+'</span><span>已报 '+rep+' 队</span>'+(miss.length?'<span class="bad">未报：'+miss.map(function(i){return i.r.team}).join('、')+'</span>':'<span>需报的队全部到齐</span>')
+  +m.items.filter(function(i){return i.flag=='ok'}).map(function(i){var t=hm(i.r.submittedAt);return '<span>✓ '+i.r.team+(t?' '+t:' 群消息')+'</span>'}).join('');
  $('hOut').classList.remove('hide')}
 function saveImg(){var a=document.createElement('a');a.href=$('img').src;a.download='顶驱日报_'+H.day+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('如未下载，请长按/右键图片保存')}
 function alerts(m){var L=[];
@@ -394,6 +440,8 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 buildFill();fillTeams();initHz();roster();
+$('fCode').value=store('td-code')||'';if($('fCode').value)$('codeRow').classList.add('hide');
+$('hDate').value=today();$('hCode').value=store('td-admin')||'';
 if(F.lastTeam){$('fTeam').value=F.lastTeam;pickTeam(F.lastTeam)}else bind();
 if(/#?hz/.test(location.hash)||store('td-tab')=='H')tab('H');
 </script></body></html>
