@@ -468,11 +468,11 @@ function bold(s){return String(s).replace(/[A-Za-z0-9]/g,function(ch){var c=ch.c
 function nbh(v){return String(v||'').replace(/-/g,'\u2011')}
 function phoneLines(r){var L=['工况：'+(one(r.job)||'—')];
  if(one(r.note))L.push('重点：'+one(r.note));
- if(one(r.issue))L.push('异常：'+one(r.issue));
- L.push('旋塞','　上 '+(nbh(r.up)||'—')+(r.upD?'（'+md(r.upD)+'）':''),'　下 '+(nbh(r.dn)||'—')+(r.dnD?'（'+md(r.dnD)+'）':''));
- if(r.spUp||r.spDn)L.push('备用','　上 '+(nbh(r.spUp)||'—'),'　下 '+(nbh(r.spDn)||'—'));
+ if(one(r.issue))L.push('⚠ 异常/故障：'+one(r.issue));
+ L.push('在用旋塞：','　上 '+(nbh(r.up)||'—')+(r.upD?'（'+md(r.upD)+'）':''),'　下 '+(nbh(r.dn)||'—')+(r.dnD?'（'+md(r.dnD)+'）':''));
+ if(r.spUp||r.spDn)L.push('备用旋塞：','　上 '+(nbh(r.spUp)||'—'),'　下 '+(nbh(r.spDn)||'—'));
  var rp=[];REP.forEach(function(k){if(r.rep[k])rp.push(k+md(r.rep[k]))});
- if(rp.length){L.push('更换');for(var i=0;i<rp.length;i+=2)L.push('　'+rp.slice(i,i+2).join('　'))}
+ if(rp.length){L.push('更换：');for(var i=0;i<rp.length;i+=2)L.push('　'+rp.slice(i,i+2).join('　'))}
  var p=paramStr(r);if(p)L.push('参数：'+p);
  return L}
 function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
@@ -588,7 +588,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v12';$('ver').textContent=VER;
+var VER='v13';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
