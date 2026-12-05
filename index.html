@@ -464,13 +464,24 @@ function hrs(r){return (r.hours!==''&&r.hours!=null)?(r.hours+'h/'+(r.down||0)):
 /* 队号转成粗体字符，QQ/微信里也能显示加粗 */
 function bold(s){return String(s).replace(/[A-Za-z0-9]/g,function(ch){var c=ch.charCodeAt(0);
  return String.fromCodePoint(c<=57?0x1D7CE+c-48:(c<=90?0x1D400+c-65:0x1D41A+c-97))})}
+/* 手机窄屏版：上/下分行，更换每行两项，序列号横杠换成不断行横杠（防 QQ 识别成电话/日期） */
+function nbh(v){return String(v||'').replace(/-/g,'\u2011')}
+function phoneLines(r){var L=['工况：'+(one(r.job)||'—')];
+ if(one(r.note))L.push('重点：'+one(r.note));
+ if(one(r.issue))L.push('异常：'+one(r.issue));
+ L.push('旋塞','　上 '+(nbh(r.up)||'—')+(r.upD?'（'+md(r.upD)+'）':''),'　下 '+(nbh(r.dn)||'—')+(r.dnD?'（'+md(r.dnD)+'）':''));
+ if(r.spUp||r.spDn)L.push('备用','　上 '+(nbh(r.spUp)||'—'),'　下 '+(nbh(r.spDn)||'—'));
+ var rp=[];REP.forEach(function(k){if(r.rep[k])rp.push(k+md(r.rep[k]))});
+ if(rp.length){L.push('更换');for(var i=0;i<rp.length;i+=2)L.push('　'+rp.slice(i,i+2).join('　'))}
+ var p=paramStr(r);if(p)L.push('参数：'+p);
+ return L}
 function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
  var L=['【沙特各队顶驱日报】'+md(m.day)+'（周'+wk(m.day)+'）已报 '+ok+'/'+need];
  var al=alerts(m);L.push('','一、今日关注');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
  L.push('','二、顶驱巡检工作');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
- function team(i,mark){var r=i.r,h=hrs(r),tail=[];if(r.lead)tail.push(r.lead);tail.push(r.status);if(i.flag=='ok'&&h)tail.push(h);if(i.flag!='ok')tail.push('沿用'+md(r.date));
-  L.push('',mark+' '+bold(r.team)+(tail.length?'  '+tail.join('｜'):''));
-  toText(r).split('\n').slice(1).forEach(function(s){L.push(s)})}
+ function team(i,mark){var r=i.r,h=hrs(r),tail=[r.status];if(i.flag=='ok'&&h)tail.push(h);if(i.flag!='ok')tail.push('沿用'+md(r.date));
+  L.push('',mark+' '+bold(r.team)+(r.lead?' '+r.lead:''));if(tail.length)L.push('　'+tail.join('｜'));
+  phoneLines(r).forEach(function(s){L.push(s)})}
  L.push('','三、运行井队（'+m.run.length+'队）');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
  L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
  L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  '+lastTxt(i.r.date))});else L.push('无，全部已报');
@@ -577,7 +588,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v11';$('ver').textContent=VER;
+var VER='v12';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
