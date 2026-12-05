@@ -74,6 +74,13 @@ input.dp:disabled{background-color:#f8fafc}
 .dpf{display:flex;gap:8px;margin-top:10px}
 .dpf button{flex:1;min-width:0;white-space:nowrap;border:0;border-radius:10px;padding:11px;font-size:15px;background:#e2e8f0;color:#1e293b}
 #dpMask{align-items:center}
+#shv{position:fixed;inset:0;z-index:60;background:#0f172a;display:none;flex-direction:column}
+#shv.on{display:flex}
+#shv .h{color:#fff;padding:14px 84px 10px 16px;font-size:17px;line-height:1.5}
+#shv .h b{color:#fde68a}#shv .h small{display:block;color:#cbd5e1;font-size:14px;margin-top:4px}
+#shv .b{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px 10px}
+#shv .b img{width:100%;display:block;border-radius:8px}
+#shv .x{position:absolute;right:10px;top:10px;background:#fff;color:#0f172a;border:0;border-radius:20px;padding:6px 14px;font-size:15px}
 </style></head><body>
 <header><div class="wrap"><h1>沙特各队顶驱日报 <small id="ver" style="font-size:12px;font-weight:400;color:#94a3b8"></small></h1>
 <div class="tabs"><button id="tF" class="on" onclick="tab('F')">井队填报</button><button id="tH" onclick="tab('H')">后台汇总</button></div></div></header>
@@ -174,6 +181,9 @@ input.dp:disabled{background-color:#f8fafc}
  <pre id="outTxt"></pre>
  <div class="btns"><button class="alt" onclick="closeOut()">返回修改</button><button onclick="copyOut()">复制</button><button id="shareBtn" onclick="shareOut()">分享…</button></div>
 </div></div>
+<div id="shv"><button class="x" onclick="$('shv').classList.remove('on')">关闭</button>
+ <div class="h"><span id="shvT"><b>✓ 精简版已复制</b>，到群里长按输入框粘贴发送。<br></span>详细图：<b>长按下面的图片 → 发送给朋友 / 保存</b><small>想一键分享，请点右上角「…」→「在浏览器打开」</small></div>
+ <div class="b" id="shvB"></div></div>
 <div class="mask" id="dpMask" onclick="if(event.target===this)closeDP()"><div class="dpw">
  <div class="dph"><button onclick="moveDP(-1)">‹</button><b id="dpTitle"></b><button onclick="moveDP(1)">›</button></div>
  <div class="dpg" id="dpGrid"></div>
@@ -449,7 +459,7 @@ function render(noScroll){
 var IMGFILES=[];
 function shareImg(){var f=IMGFILES.filter(Boolean);
  if(f.length&&navigator.canShare&&navigator.canShare({files:f})){navigator.share({files:f}).catch(function(e){if(e&&e.name!='AbortError')toast('没能打开分享菜单，请长按图片保存')});return}
- toast('这个浏览器不支持直接存相册，请长按图片保存');$('imgs').scrollIntoView({behavior:'smooth',block:'center'})}
+ showImgs()}
 function saveImg(){[].forEach.call(document.querySelectorAll('#imgs img'),function(im,k){var a=document.createElement('a');a.href=im.src;a.download='顶驱日报_'+H.day+'_'+(k+1)+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a)});toast('如未下载，请长按/右键图片保存')}
 /* 今日关注：未报、Downtime、异常/故障/特殊说明 */
 function alerts(m){var L=[];
@@ -514,9 +524,11 @@ function shareAll(){var t=briefText(),f=IMGFILES.filter(Boolean);
  copyText(t,'精简版已复制');
  if(f.length&&navigator.canShare&&navigator.canShare({files:f})){
   setTimeout(function(){toast('选 QQ → 发到群，再在群里长按粘贴精简版')},300);
-  navigator.share({files:f,text:t}).catch(function(e){if(e&&e.name!='AbortError')toast('没能打开分享菜单：精简版已复制，请长按图片保存后发群')});return}
- setTimeout(function(){toast('精简版已复制。这个浏览器不能直接分享图片，请长按下面的图片发送或保存')},300);
- $('imgs').scrollIntoView({behavior:'smooth',block:'start'})}
+  navigator.share({files:f,text:t}).catch(function(e){if(e&&e.name!='AbortError')showImgs(1)});return}
+ showImgs(1)}
+/* 不能直接分享图片时（如 QQ/微信里打开）：全屏显示详细图，长按即可发送或保存 */
+function showImgs(copied){$('shvT').style.display=copied?'':'none';var b=$('shvB');b.innerHTML='';[].forEach.call(document.querySelectorAll('#imgs img'),function(im){var x=document.createElement('img');x.src=im.src;x.alt=im.alt;b.appendChild(x)});
+ b.scrollTop=0;$('shv').classList.add('on')}
 function copyBrief(){copyText(briefText(),'精简版已复制，去群里粘贴')}
 function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
@@ -667,7 +679,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v15';$('ver').textContent=VER;
+var VER='v16';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
