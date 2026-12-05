@@ -156,9 +156,9 @@ input.dp:disabled{background-color:#f8fafc}
  </div>
  <div class="box hide" id="hOut">
   <div class="t">④ 发到群里</div>
-  <div class="hint">先点「复制精简版」发到群里，再把下面的详细图发到群里。<br>详细图：手机点「保存详细图」，在弹出的菜单里选「保存图片/存储图像」或直接发给 QQ；没有菜单就长按图片保存。电脑：点「下载图片」。</div>
+  <div class="hint">点「分享到群」：精简版会自动复制，同时弹出分享菜单发详细图；选 QQ 发到群后，在群里长按粘贴精简版。<br>也可以分开操作：先「复制精简版」，再发详细图。<br>详细图：手机点「保存详细图」，在弹出的菜单里选「保存图片/存储图像」或直接发给 QQ；没有菜单就长按图片保存。电脑：点「下载图片」。</div>
   <div id="imgs"></div>
-  <div class="btns" style="margin-top:10px"><button onclick="copyBrief()">复制精简版</button><button class="alt" onclick="shareImg()">保存详细图</button><button class="alt" onclick="saveImg()">下载详细图</button></div>
+  <div class="btns" style="margin-top:10px"><button onclick="shareAll()">分享到群</button><button class="alt" onclick="copyBrief()">复制精简版</button><button class="alt" onclick="shareImg()">保存详细图</button><button class="alt" onclick="saveImg()">下载详细图</button></div>
  </div>
  <details class="box"><summary>队伍名单<span class="s">没报的队会在图上标「未报」，封存队自动沿用上次数据</span></summary>
   <div class="roster" id="hRoster"></div>
@@ -509,6 +509,14 @@ function briefText(){var m=model(),ok=m.items.filter(function(i){return i.flag==
  L.push('','⚠ 异常');if(ex.length)ex.forEach(function(s){L.push(s)});else L.push('无');
  if(m.insp.length){L.push('','━━ 顶驱巡检工作 ━━');m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)})}
  return L.join('\n')}
+/* 一键分享到群：先把精简版复制好，再用系统分享菜单发图片（QQ 分享图片时常会丢掉附带文字，所以文字靠粘贴） */
+function shareAll(){var t=briefText(),f=IMGFILES.filter(Boolean);
+ copyText(t,'精简版已复制');
+ if(f.length&&navigator.canShare&&navigator.canShare({files:f})){
+  setTimeout(function(){toast('选 QQ → 发到群，再在群里长按粘贴精简版')},300);
+  navigator.share({files:f,text:t}).catch(function(e){if(e&&e.name!='AbortError')toast('没能打开分享菜单：精简版已复制，请长按图片保存后发群')});return}
+ setTimeout(function(){toast('精简版已复制。这个浏览器不能直接分享图片，请长按下面的图片发送或保存')},300);
+ $('imgs').scrollIntoView({behavior:'smooth',block:'start'})}
 function copyBrief(){copyText(briefText(),'精简版已复制，去群里粘贴')}
 function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
@@ -659,7 +667,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v14';$('ver').textContent=VER;
+var VER='v15';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
