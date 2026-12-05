@@ -53,7 +53,7 @@ textarea{min-height:60px;resize:vertical}
 .stat{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .stat span{background:#f1f5f9;border-radius:999px;padding:4px 10px;font-size:13px}
 .stat span.bad{background:#fee2e2;color:#991b1b}
-#img{width:100%;display:block;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px}
+#imgs img{width:100%;display:block;border-radius:10px;border:1px solid #e2e8f0;margin-top:8px}
 .roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .roster span{background:#f1f5f9;border-radius:8px;padding:5px 4px 5px 10px;font-size:13px}
 .roster span b{font-weight:400;color:#b91c1c;padding:0 6px;cursor:pointer}
@@ -156,9 +156,9 @@ input.dp:disabled{background-color:#f8fafc}
  </div>
  <div class="box hide" id="hOut">
   <div class="t">④ 发到群里</div>
-  <div class="hint">手机：点「保存到相册」，在弹出的菜单里选「保存图片/存储图像」或直接发给 QQ；没有菜单就长按图片保存。电脑：点「下载图片」。</div>
-  <img id="img" alt="汇总图">
-  <div class="btns" style="margin-top:10px"><button onclick="shareImg()">保存到相册</button><button class="alt" onclick="saveImg()">下载图片</button><button class="alt" onclick="copySumText()">复制文字版</button></div>
+  <div class="hint">先点「复制精简版」发到群里，再把下面的详细图发到群里。<br>详细图：手机点「保存详细图」，在弹出的菜单里选「保存图片/存储图像」或直接发给 QQ；没有菜单就长按图片保存。电脑：点「下载图片」。</div>
+  <div id="imgs"></div>
+  <div class="btns" style="margin-top:10px"><button onclick="copyBrief()">复制精简版</button><button class="alt" onclick="shareImg()">保存详细图</button><button class="alt" onclick="saveImg()">下载详细图</button></div>
  </div>
  <details class="box"><summary>队伍名单<span class="s">没报的队会在图上标「未报」，封存队自动沿用上次数据</span></summary>
   <div class="roster" id="hRoster"></div>
@@ -437,21 +437,20 @@ function model(){
  var insp=String((H.insp||{})[day]||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);
  return {day:day,items:items,run:run,stop:stop,miss:miss,insp:insp}}
 function render(noScroll){
- var m=model(),cv=document.createElement('canvas');cv.width=1080;cv.height=8000;
- var h=paint(cv.getContext('2d'),m,false);
- cv.height=h;paint(cv.getContext('2d'),m,true);
- try{$('img').src=cv.toDataURL('image/png')}catch(e){toast('生成图片失败')}
- IMGFILE=null;try{cv.toBlob(function(b){if(b&&window.File)IMGFILE=new File([b],'顶驱日报_'+m.day+'.png',{type:'image/png'})},'image/png')}catch(e){}
+ var m=model(),cvs=phonePages(m),box=$('imgs');box.innerHTML='';IMGFILES=[];
+ cvs.forEach(function(cv,k){var im=document.createElement('img');im.className='pimg';im.alt='详细图'+(k+1);
+  try{im.src=cv.toDataURL('image/png')}catch(e){toast('生成图片失败')}box.appendChild(im);
+  try{cv.toBlob(function(b){if(b&&window.File)IMGFILES[k]=new File([b],'顶驱日报_'+m.day+(cvs.length>1?'_'+(k+1):'')+'.png',{type:'image/png'})},'image/png')}catch(e){}});
  var rep=m.items.filter(function(i){return i.flag=='ok'}).length,miss=m.items.filter(function(i){return i.flag=='missing'});
  $('hStat').innerHTML='<span>日期 '+m.day+'</span><span>已报 '+rep+' 队</span>'+(miss.length?'<span class="bad">未报：'+miss.map(function(i){return i.r.team}).join('、')+'</span>':'<span>需报的队全部到齐</span>')
   +m.items.filter(function(i){return i.flag=='ok'}).map(function(i){var t=hm(i.r.submittedAt);return '<span>✓ '+i.r.team+(t?' '+t:' 群消息')+'</span>'}).join('');
  $('hOut').classList.remove('hide');if(!noScroll)setTimeout(function(){$('hOut').scrollIntoView({behavior:'smooth',block:'start'})},100)}
 /* 用系统分享菜单保存到相册（图片文件在生成时就准备好，点按钮立即弹出） */
-var IMGFILE=null;
-function shareImg(){var f=IMGFILE;
- if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(e&&e.name!='AbortError')toast('没能打开分享菜单，请长按图片保存')});return}
- toast('这个浏览器不支持直接存相册，请长按图片保存');$('img').scrollIntoView({behavior:'smooth',block:'center'})}
-function saveImg(){var a=document.createElement('a');a.href=$('img').src;a.download='顶驱日报_'+H.day+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('如未下载，请长按/右键图片保存')}
+var IMGFILES=[];
+function shareImg(){var f=IMGFILES.filter(Boolean);
+ if(f.length&&navigator.canShare&&navigator.canShare({files:f})){navigator.share({files:f}).catch(function(e){if(e&&e.name!='AbortError')toast('没能打开分享菜单，请长按图片保存')});return}
+ toast('这个浏览器不支持直接存相册，请长按图片保存');$('imgs').scrollIntoView({behavior:'smooth',block:'center'})}
+function saveImg(){[].forEach.call(document.querySelectorAll('#imgs img'),function(im,k){var a=document.createElement('a');a.href=im.src;a.download='顶驱日报_'+H.day+'_'+(k+1)+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a)});toast('如未下载，请长按/右键图片保存')}
 /* 今日关注：未报、Downtime、异常/故障/特殊说明 */
 function alerts(m){var L=[];
  if(m.miss.length)L.push({c:'#b91c1c',t:'未报：'+m.miss.map(function(i){return i.r.team}).join('、')});
@@ -475,17 +474,42 @@ function phoneLines(r){var L=['工况：'+(one(r.job)||'—')];
  if(rp.length){L.push('更换：');for(var i=0;i<rp.length;i+=2)L.push('　'+rp.slice(i,i+2).join('　'))}
  var p=paramStr(r);if(p)L.push('参数：'+p);
  return L}
+var SEMO={'正常生产':'🟢','搬迁':'🟡','停待':'🟠','封存':'⚪'};
 function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
  var L=['【沙特各队顶驱日报】'+md(m.day)+'（周'+wk(m.day)+'）已报 '+ok+'/'+need];
- var al=alerts(m);L.push('','一、今日关注');if(al.length)al.forEach(function(a,i){L.push((i+1)+'. '+a.t)});else L.push('无');
- L.push('','二、顶驱巡检工作');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
- function team(i,mark){var r=i.r,h=hrs(r),tail=[r.status];if(i.flag=='ok'&&h)tail.push(h);if(i.flag!='ok')tail.push('沿用'+md(r.date));
-  L.push('',mark+' '+bold(r.team)+(r.lead?' '+r.lead:''));if(tail.length)L.push('　'+tail.join('｜'));
+ /* 总览：一队一行 */
+ L.push('','━━ 总览 ━━');
+ m.items.forEach(function(i){var r=i.r,st=i.flag=='missing'?'未报':r.status.replace('正常生产','正常'),h=i.flag=='ok'?hrs(r).replace('h/','/'):(i.flag=='missing'?'':'沿用'+md(r.date));
+  L.push((i.flag=='missing'?'🔴':(SEMO[r.status]||'🟢'))+r.team+(r.lead?'｜'+r.lead:'')+'｜'+st+(h?'｜'+h:''))});
+ /* 异常：未报、Downtime、异常/故障 */
+ var ex=[];if(m.miss.length)ex.push('未报：'+m.miss.map(function(i){return i.r.team}).join('、'));
+ m.items.forEach(function(i){var r=i.r;if(i.flag!='ok')return;
+  if(+r.down>0)ex.push(r.team+'：Downtime '+r.down+'h'+(one(r.issue)?'，'+one(r.issue):''));
+  else if(one(r.issue))ex.push(r.team+'：'+one(r.issue))});
+ L.push('','⚠ 异常');if(ex.length)ex.forEach(function(s){L.push(s)});else L.push('无');
+ function team(i){var r=i.r,h=hrs(r),tail=[r.status];if(i.flag=='ok'&&h)tail.push(h);if(i.flag!='ok')tail.push('沿用'+md(r.date));
+  L.push('',(SEMO[r.status]||'🟢')+' '+bold(r.team)+(r.lead?' '+r.lead:''));L.push('　'+tail.join('｜'));
   phoneLines(r).forEach(function(s){L.push(s)})}
- L.push('','三、运行井队（'+m.run.length+'队）');if(m.run.length)m.run.forEach(function(i){team(i,'🟢')});else L.push('无');
- L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(function(i){team(i,'🟡')});else L.push('无');
- L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  '+lastTxt(i.r.date))});else L.push('无，全部已报');
+ L.push('','━━ 运行井队（'+m.run.length+'队）━━');if(m.run.length)m.run.forEach(team);else L.push('无');
+ L.push('','━━ 停待井队（'+m.stop.length+'队）━━');if(m.stop.length)m.stop.forEach(team);else L.push('无');
+ L.push('','━━ 未报井队（'+m.miss.length+'队）━━');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  '+lastTxt(i.r.date))});else L.push('无，全部已报');
+ L.push('','━━ 顶驱巡检工作 ━━');if(m.insp.length)m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)});else L.push('无');
  return L.join('\n')}
+/* 精简版：总览（每队一行）、异常，有巡检才列；详细内容看图片 */
+function briefText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='ok'}).length,need=m.items.filter(function(i){return i.flag!='sealed'}).length;
+ var L=['【沙特各队顶驱日报】'+md(m.day)+'（周'+wk(m.day)+'）已报 '+ok+'/'+need,'','━━ 总览 ━━'];
+ m.items.forEach(function(i){var r=i.r,miss=i.flag=='missing',sealed=r.status=='封存',st=miss?'未报':r.status.replace('正常生产','正常'),
+   h=miss||sealed?'':(i.flag=='ok'?hrs(r).replace('h/','/'):'沿用'+md(r.date));
+  L.push((miss?'🔴':(SEMO[r.status]||'🟢'))+r.team+(r.lead?'｜'+r.lead:'')+'｜'+st+(h?'｜'+h:''));
+});
+ var ex=[];if(m.miss.length)ex.push('未报：'+m.miss.map(function(i){return i.r.team}).join('、'));
+ m.items.forEach(function(i){var r=i.r;if(i.flag!='ok')return;
+  if(+r.down>0)ex.push(r.team+'：Downtime '+r.down+'h'+(one(r.issue)?'，'+one(r.issue):''));
+  else if(one(r.issue))ex.push(r.team+'：'+one(r.issue))});
+ L.push('','⚠ 异常');if(ex.length)ex.forEach(function(s){L.push(s)});else L.push('无');
+ if(m.insp.length){L.push('','━━ 顶驱巡检工作 ━━');m.insp.forEach(function(s,i){L.push((i+1)+'. '+s)})}
+ return L.join('\n')}
+function copyBrief(){copyText(briefText(),'精简版已复制，去群里粘贴')}
 function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
 
 /* ---------- 画图 ---------- */
@@ -567,6 +591,53 @@ function paint(c,m,D){
  tx(c,'工时 / Downtime 单位：小时；日期后的“N天”为距今天数（使用天数）',M+4,y,19,false,'#94a3b8',D);
  return y+44}
 
+/* ---------- 详细图（手机竖屏大字版，自动分页） ---------- */
+var PW=1080,PM=24,PP=34;
+function pTxt(c,toks,x,y,w,lh,D){return rich(c,toks,x,y,w,lh,D)}
+function chips(c,list,x,y,w,D){var cx=0,cy=0,h=58,g=14;fnt(c,34,false);
+ list.forEach(function(s){var tw=c.measureText(s).width+32;if(cx>0&&cx+tw>w){cx=0;cy+=h+g}
+  if(D){rr(c,x+cx,y+cy,tw,h,10);c.fillStyle='#eff6ff';c.fill();c.fillStyle='#1d4ed8';fnt(c,34,false);c.fillText(s,x+cx+16,y+cy+11)}cx+=tw+g});
+ return list.length?cy+h:0}
+function plugBox(c,title,tc,rows,x,y,w,D){var ih=0,lh=56;
+ rows.forEach(function(r){ih+=pTxt(c,r,x+24,0,w-48,lh,false)});var h=24+50+ih+16;
+ if(D){rr(c,x,y,w,h,14);c.fillStyle='#f8fafc';c.fill()}
+ tx(c,title,x+24,y+20,34,true,tc,D);var yy=y+20+54;
+ rows.forEach(function(r){yy+=pTxt(c,r,x+24,yy,w-48,lh,D)});return h}
+function phoneCard(c,it,x,y,w,D){
+ var r=it.r,ix=x+PP+10,iw=w-2*PP-10,cy=y+28,sc=STC[r.status]||'#2e7d5a',dim=it.flag!='ok';
+ if(D){var H0=phoneCard(c,it,x,y,w,false);c.save();rr(c,x,y,w,H0,18);c.clip();c.fillStyle='#fff';c.fillRect(x,y,w,H0);c.fillStyle=sc;c.fillRect(x,y,10,H0);c.restore()}
+ /* 标签 */
+ fnt(c,34,true);var tg=r.status,tw=c.measureText(tg).width+40;
+ if(D){rr(c,x+w-PP-tw,cy+4,tw,56,28);c.fillStyle=sc+'22';c.fill();c.fillStyle=sc;c.fillText(tg,x+w-PP-tw+20,cy+14)}
+ tx(c,r.team,ix,cy,56,true,'#0f172a',D);fnt(c,56,true);var tmw=c.measureText(r.team).width;
+ tx(c,r.lead||'',ix+tmw+20,cy+14,40,false,'#475569',D);cy+=76;
+ var h=hrs(r);tx(c,dim?'沿用 '+md(r.date)+' 日报':(h?h.replace('h/','h / Downtime ')+'h':''),ix,cy,32,false,+r.down>0?'#dc2626':'#64748b',D);cy+=54;
+ function line(lbl,val,col,lc){cy+=pTxt(c,[{t:lbl+'  ',s:38,c:lc||'#64748b'},{t:val,s:38,c:col||'#1e293b'}],ix,cy,iw,56,D)+6}
+ line('工况',one(r.job)||'—');
+ if(one(r.note)&&!dim)line('重点',one(r.note));
+ if(one(r.issue)&&!dim)line('⚠ 异常/故障',one(r.issue),'#b91c1c','#b91c1c');
+ cy+=8;
+ function pr(lbl,t,d){return [{t:lbl+' ',s:38,b:1,c:'#334155'},{t:t||'—',s:38,c:t?'#0f172a':'#94a3b8'},d?{t:'  '+md(d),s:32,c:'#64748b',nb:1,dy:5}:null]}
+ cy+=plugBox(c,'在用旋塞','#b42318',[pr('上',r.up,r.upD),pr('下',r.dn,r.dnD)],ix,cy,iw,D)+14;
+ if(r.spUp||r.spDn)cy+=plugBox(c,'备用旋塞','#334155',[pr('上',r.spUp),pr('下',r.spDn)],ix,cy,iw,D)+14;
+ var rp=[];REP.forEach(function(k){if(r.rep[k])rp.push(k+' '+md(r.rep[k]))});
+ if(rp.length){tx(c,'更换',ix,cy+4,34,true,'#334155',D);cy+=56;cy+=chips(c,rp,ix,cy,iw,D)+14}
+ var p=paramStr(r);if(p)cy+=pTxt(c,[{t:'参数  ',s:32,c:'#64748b'},{t:p,s:32,c:'#334155'}],ix,cy,iw,48,D)+6;
+ return cy-y+20}
+/* 详细图：一整张长图（MAXH 调小即可自动分页） */
+function phonePages(m){
+ var list=m.run.concat(m.stop.filter(function(i){return i.r.status!='封存'})),MAXH=1e9,HEAD=150;
+ var tmp=document.createElement('canvas').getContext('2d');tmp.textBaseline='top';
+ var pages=[],cur=[],h=HEAD;
+ list.forEach(function(it){var ch=phoneCard(tmp,it,PM,0,PW-2*PM,false)+20;
+  if(cur.length&&h+ch>MAXH){pages.push({items:cur,h:h});cur=[];h=HEAD}cur.push({it:it,h:ch});h+=ch});
+ if(cur.length)pages.push({items:cur,h:h});
+ return pages.map(function(pg,k){var cv=document.createElement('canvas');cv.width=PW;cv.height=pg.h+10;var c=cv.getContext('2d');c.textBaseline='top';
+  c.fillStyle='#eef2f6';c.fillRect(0,0,PW,cv.height);c.fillStyle='#1e3a5f';c.fillRect(0,0,PW,126);
+  tx(c,'顶驱日报详细 '+md(m.day)+'（周'+wk(m.day)+'）',PM+12,28,46,true,'#fff',true);
+  if(pages.length>1){fnt(c,36,false);c.fillStyle='rgba(255,255,255,.8)';c.textAlign='right';c.fillText((k+1)+' / '+pages.length,PW-PM-12,36);c.textAlign='left'}
+  var y=HEAD;pg.items.forEach(function(o){phoneCard(c,o.it,PM,y,PW-2*PM,true);y+=o.h});return cv})}
+
 /* ---------- 日历 ---------- */
 var DP={el:null,y:0,m:0};
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('dp')&&!t.disabled)openDP(t)});
@@ -588,7 +659,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v13';$('ver').textContent=VER;
+var VER='v14';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
