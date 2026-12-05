@@ -486,7 +486,10 @@ function sumText(){var m=model(),ok=m.items.filter(function(i){return i.flag=='o
  L.push('','四、停待井队（'+m.stop.length+'队）');if(m.stop.length)m.stop.forEach(function(i){if(i.r.status=='封存'){if(!/^(四、|⚪)/.test(L[L.length-1]))L.push('');L.push('⚪ '+bold(i.r.team)+'  封存')}else team(i,'🟡')});else L.push('无');
  L.push('','五、未报井队（'+m.miss.length+'队）');if(m.miss.length)m.miss.forEach(function(i){L.push('🔴 '+bold(i.r.team)+'  '+lastTxt(i.r.date))});else L.push('无，全部已报');
  return L.join('\n')}
-function copySumText(){copyText(sumText(),'文字版已复制，去群里粘贴')}
+/* 复制文字版：先复制；普通手机浏览器再弹出系统分享菜单（只带文字），选 QQ → 群即可。QQ/微信里打开时只复制 */
+function copySumText(){var t=sumText(),ua=navigator.userAgent||'',inApp=/\bQQ\/|MicroMessenger/i.test(ua);
+ copyText(t,'已复制，请回到群里长按输入框粘贴');
+ if(!inApp&&navigator.share&&/Android|iPhone|iPad/i.test(ua))navigator.share({text:t}).catch(function(){})}
 
 /* ---------- 画图 ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
@@ -588,7 +591,7 @@ function tab(t){['F','H'].forEach(function(k){$('p'+k).classList.toggle('hide',k
  if(t=='H'&&H.day&&$('hOut').classList.contains('hide'))render();store('td-tab',t);window.scrollTo(0,0)}
 
 /* 版本号：浏览器缓存了旧页面时自动刷新到新版 */
-var VER='v17';$('ver').textContent=VER;
+var VER='v18';$('ver').textContent=VER;
 (function(){try{if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=/var VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;var k='td-up-'+m[1];
